@@ -232,6 +232,34 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "## Pending Human Notifications (last 24h)",
         "ko": "## 미처리 사람 알림（최근 24시간）",
     },
+    "priming.timeline_header": {
+        "ja": "## 進行タイムライン（直近24時間）",
+        "en": "## Company Timeline (last 24h)",
+    },
+    "priming.timeline_activity_header": {
+        "ja": "## 他の anima の活動（直近24時間）",
+        "en": "## Other animas' activity (last 24h)",
+    },
+    "priming.timeline_line": {
+        "ja": "- [{time_str}] {kind} {from_name}: {text}{marks}",
+        "en": "- [{time_str}] {kind} {from_name}: {text}{marks}",
+    },
+    "priming.timeline_direction_line": {
+        "ja": "- [{time_str}] {kind} {from_name}→{to_name}: {text}{marks}",
+        "en": "- [{time_str}] {kind} {from_name}->{to_name}: {text}{marks}",
+    },
+    "priming.timeline_labeled_line": {
+        "ja": "- [{time_str}] [{label}] {kind} {from_name}: {text}{marks}",
+        "en": "- [{time_str}] [{label}] {kind} {from_name}: {text}{marks}",
+    },
+    "priming.timeline_unread_mark": {
+        "ja": "（未読）",
+        "en": " (unread)",
+    },
+    "priming.timeline_update_mark": {
+        "ja": "（更新）",
+        "en": " (update)",
+    },
     "priming.about_sender": {
         "ja": "### {sender_name} について",
         "en": "### About {sender_name}",
@@ -268,6 +296,12 @@ STRINGS: dict[str, dict[str, str]] = {
     "priming.recent_activity_header": {
         "ja": "### 直近のアクティビティ",
         "en": "### Recent Activity",
+    },
+    "priming.board_unread": {
+        "ja": "#{channel} 未読 {unread} 件（うちあなた宛て {to_me} 件）",
+        "en": "#{channel}: {unread} unread ({to_me} addressed to you)",
+        "ko": "#{channel} 미독 {unread}건（그중 내게 온 {to_me}건）",
+        "zh": "#{channel} 未读 {unread} 条（其中 @你 {to_me} 条）",
     },
     "priming.recent_facts_header": {
         "ja": "## Recent Facts",

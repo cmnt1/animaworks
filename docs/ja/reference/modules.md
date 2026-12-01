@@ -1,5 +1,5 @@
 <!-- 自動生成ファイル・編集禁止。再生成: uv run python scripts/gen_reference.py modules -->
-<!-- generator: gen_reference/1  kind: modules  source-sha256: 903ea4cc92d03c41c82d37b9bd416ca6581b7ba0607e96a4923611eee84e57df -->
+<!-- generator: gen_reference/1  kind: modules  source-sha256: d720f0158dc39930662ca85157a8d4a2fbfcb1fb2c1f7a3d9d259837239b445c -->
 
 # モジュール一覧
 
@@ -17,7 +17,7 @@
 | `cli._gateway（非公開）` | 93 | — |
 | `cli.codex_command_hook` | 64 | CLI adapter for Codex's ``PreToolUse`` command-policy hook. |
 | `cli.demo` | 409 | Native ``animaworks demo`` command. |
-| `cli.parser` | 891 | — |
+| `cli.parser` | 1088 | — |
 | `cli.tool_dispatch` | 414 | CLI dispatch for external tools, submit tasks, and command aliases. |
 
 ## `cli.commands`
@@ -29,13 +29,14 @@
 | `cli.commands` | 5 | — |
 | `cli.commands.anima` | 303 | — |
 | `cli.commands.anima_export_cmd` | 67 | — |
-| `cli.commands.anima_mgmt` | 1207 | CLI commands for anima process management. |
+| `cli.commands.anima_mgmt` | 1193 | CLI commands for anima process management. |
 | `cli.commands.anima_urgent` | 124 | CLI commands for urgent-mode task submission. |
-| `cli.commands.board` | 144 | — |
+| `cli.commands.board` | 216 | — |
 | `cli.commands.company_cmd` | 272 | — |
 | `cli.commands.config_cmd` | 238 | CLI handlers and interactive wizard for ``animaworks config``. |
 | `cli.commands.cost_cmd` | 326 | — |
-| `cli.commands.enclave_cmd` | 327 | Operational commands for enclave runtimes. |
+| `cli.commands.enclave_cmd` | 349 | Operational commands for enclave runtimes. |
+| `cli.commands.hub` | 178 | — |
 | `cli.commands.import_cmd` | 88 | — |
 | `cli.commands.index_cmd` | 376 | — |
 | `cli.commands.init_cmd` | 155 | — |
@@ -51,13 +52,14 @@
 | `cli.commands.rag_repair_status` | 147 | Status reporting for persistent RAG repair state. |
 | `cli.commands.remake_cmd` | 279 | — |
 | `cli.commands.repair_rag_cmd` | 135 | — |
-| `cli.commands.server` | 925 | — |
+| `cli.commands.server` | 937 | — |
 | `cli.commands.skills` | 211 | — |
 | `cli.commands.supervisor_cmd` | 91 | — |
 | `cli.commands.task_cmd` | 667 | — |
 | `cli.commands.task_store_cmd` | 259 | Operator-only, cohort-scoped task migration and current-state export. |
+| `cli.commands.timeline` | 81 | — |
 | `cli.commands.tmp_cmd` | 173 | — |
-| `cli.commands.vault_cmd` | 309 | — |
+| `cli.commands.vault_cmd` | 626 | — |
 
 ## `cli.tui`
 
@@ -67,11 +69,11 @@
 |---|---:|---|
 | `cli.tui` | 207 | — |
 | `cli.tui.app` | 1936 | — |
-| `cli.tui.client` | 394 | — |
+| `cli.tui.client` | 395 | — |
 | `cli.tui.commands` | 251 | — |
 | `cli.tui.keybindings` | 90 | Keybinding configuration for the TUI. |
 | `cli.tui.markdown` | 535 | Markdown → Rich renderables, tuned for a terminal transcript. |
-| `cli.tui.session` | 246 | Session persistence for the TUI. |
+| `cli.tui.session` | 249 | Session persistence for the TUI. |
 | `cli.tui.sse` | 98 | — |
 | `cli.tui.state` | 280 | Pure client-side UI state for the TUI sidebar, activity feed and palette. |
 | `cli.tui.widgets.call_human` | 85 | A call_human notification card rendered in the transcript. |
@@ -106,7 +108,7 @@
 | `core.host_api` | 88 | — |
 | `core.internal_api` | 51 | — |
 | `core.jev_credits` | 273 | Jev (TypeSafe System One) prepaid-credit accounting for the usage dashboard. |
-| `core.paths` | 270 | Centralized path resolution for AnimaWorks. |
+| `core.paths` | 287 | Centralized path resolution for AnimaWorks. |
 | `core.project_threads` | 212 | — |
 | `core.provider_cooldown` | 207 | — |
 | `core.schemas` | 246 | — |
@@ -114,7 +116,7 @@
 | `core.task_granularity` | 138 | — |
 | `core.task_request_capture` | 223 | — |
 | `core.time_utils` | 103 | — |
-| `core.trust` | 437 | — |
+| `core.trust` | 447 | — |
 | `core.urgent` | 128 | — |
 
 ## `core.activity`
@@ -125,7 +127,7 @@
 |---|---:|---|
 | `core.activity` | 24 | — |
 | `core.activity.audit` | 290 | — |
-| `core.activity.conversation` | 1414 | — |
+| `core.activity.conversation` | 1422 | — |
 | `core.activity.event_export` | 33 | — |
 | `core.activity.format` | 571 | — |
 | `core.activity.logger` | 649 | — |
@@ -158,7 +160,7 @@ Digital Anima のライフサイクルと実行時オブジェクト。
 |---|---:|---|
 | `core.anima` | 23 | — |
 | `core.anima._mixin_protocols（非公開）` | 130 | Structural host protocols for the compositional mixins. |
-| `core.anima.admin` | 170 | — |
+| `core.anima.admin` | 144 | — |
 | `core.anima.asset_reconciler` | 787 | — |
 | `core.anima.bootstrap_state` | 625 | — |
 | `core.anima.chat_attachments` | 253 | — |
@@ -166,11 +168,11 @@ Digital Anima のライフサイクルと実行時オブジェクト。
 | `core.anima.emotion_tag` | 84 | Shared emotion-tag extraction for LLM responses. |
 | `core.anima.export` | 238 | Export an Anima workspace in OpenClaw or Hermes Agent layout. |
 | `core.anima.factory` | 919 | Anima creation factory: create new Digital Animas from templates, blank, or MD files. |
-| `core.anima.heartbeat` | 1137 | — |
+| `core.anima.heartbeat` | 1150 | — |
 | `core.anima.image_artifacts` | 219 | — |
-| `core.anima.inbox` | 1194 | — |
+| `core.anima.inbox` | 1322 | — |
 | `core.anima.inbox_overflow` | 100 | — |
-| `core.anima.lifecycle` | 1876 | — |
+| `core.anima.lifecycle` | 1920 | — |
 | `core.anima.messaging` | 1434 | — |
 | `core.anima.response_normalize` | 141 | — |
 | `core.anima.roster` | 83 | — |
@@ -185,7 +187,7 @@ Digital Anima のライフサイクルと実行時オブジェクト。
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
 | `core.auth` | 7 | — |
-| `core.auth.manager` | 192 | — |
+| `core.auth.manager` | 304 | — |
 | `core.auth.models` | 45 | — |
 
 ## `core.channels`
@@ -210,24 +212,27 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.config.anima_registry` | 314 | Anima registration in config.json: register, unregister, rename. |
 | `core.config.antigravity_oauth` | 433 | — |
 | `core.config.env_slots` | 92 | — |
-| `core.config.file_access_policy` | 604 | — |
+| `core.config.file_access_policy` | 624 | — |
 | `core.config.global_permissions` | 259 | — |
-| `core.config.helper_models` | 500 | — |
-| `core.config.io` | 437 | Configuration I/O: singleton cache, load, and save. |
+| `core.config.helper_models` | 630 | — |
+| `core.config.io` | 650 | Configuration I/O: singleton cache, load, and save. |
 | `core.config.jev` | 83 | Locate the Jev (TypeSafe System One) API key and its local spend ledger. |
 | `core.config.local_llm` | 69 | Helpers for local Ollama-backed model defaults and role presets. |
 | `core.config.migrate` | 208 | — |
 | `core.config.model_catalog` | 212 | Static model catalog and per-request model override validation. |
 | `core.config.model_config` | 899 | Model configuration resolution: load_model_config, penalties, max_tokens. |
 | `core.config.model_discovery` | 698 | Dynamic discovery of the "mode + model" catalog from the installed CLIs. |
-| `core.config.model_mode` | 597 | Model execution mode resolution for canonical S/C/D/G/X/Y/A modes. |
-| `core.config.models` | 103 | Central configuration module — facade re-exporting split modules. |
+| `core.config.model_mode` | 599 | Model execution mode resolution for canonical S/C/D/G/X/Y/A modes. |
+| `core.config.models` | 104 | Central configuration module — facade re-exporting split modules. |
 | `core.config.nanogpt` | 56 | Read nanoGPT credentials from the local source on each request. |
+| `core.config.onepassword` | 126 | Thin wrapper around the 1Password ``op`` CLI. |
 | `core.config.opencode_go` | 79 | — |
 | `core.config.ops` | 203 | Application operations for reading and updating AnimaWorks configuration. |
 | `core.config.resolver` | 175 | Configuration resolution: status.json merge with anima_defaults. |
-| `core.config.schemas` | 1623 | Pydantic configuration schemas for AnimaWorks. |
-| `core.config.vault` | 461 | Credential vault with PyNaCl SealedBox encryption. |
+| `core.config.schemas` | 1682 | Pydantic configuration schemas for AnimaWorks. |
+| `core.config.vault` | 476 | Credential vault with PyNaCl SealedBox encryption. |
+| `core.config.vault_ops` | 615 | Core operator operations for the vault and its 1Password mapping. |
+| `core.config.vault_sources` | 219 | Mapping between vault keys and 1Password references. |
 
 ## `core.enclave`
 
@@ -248,14 +253,14 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.enclave.egress.pipeline` | 96 | Egress pipeline: apply configured stages and fail closed on any error. |
 | `core.enclave.egress.stages` | 236 | Stage implementations for the egress pipeline. |
 | `core.enclave.gateway` | 521 | Gateway: the ingress point of an enclave instance. |
-| `core.enclave.gateway_server` | 221 | Lifecycle and Unix-socket wiring for the enclave gateway. |
-| `core.enclave.guards` | 276 | Startup guards for enclave mode. |
+| `core.enclave.gateway_server` | 224 | Lifecycle and Unix-socket wiring for the enclave gateway. |
+| `core.enclave.guards` | 277 | Startup guards for enclave mode. |
 | `core.enclave.jobs` | 254 | Persistent query jobs for the enclave gateway. |
 | `core.enclave.laravel_crypt` | 115 | Helpers for decrypting Laravel ``Crypt::encryptString`` payloads. |
 | `core.enclave.ops` | 78 | Operational helpers for enclave health checks and audit summaries. |
 | `core.enclave.raw_store` | 150 | Private storage for unmodified results read by enclave tools. |
-| `core.enclave.secrets` | 128 | Read secrets from the enclave credentials store. |
-| `core.enclave.ssm_tunnel` | 379 | SSM Session Manager port-forward tunnels for enclave SQL sources. |
+| `core.enclave.secrets` | 150 | Read secrets from the enclave credentials store. |
+| `core.enclave.ssm_tunnel` | 636 | SSM Session Manager port-forward tunnels for enclave SQL sources. |
 
 ## `core.enclave.egress`
 
@@ -286,14 +291,14 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.execution._shortterm_handoff（非公開）` | 145 | — |
 | `core.execution._streaming（非公開）` | 368 | — |
 | `core.execution._tool_summary（非公開）` | 103 | — |
-| `core.execution.base` | 932 | — |
+| `core.execution.base` | 952 | — |
 | `core.execution.busy_probe` | 68 | Congestion probe for self-hosted fallback models (vLLM ``/metrics``). |
 | `core.execution.cli_stream` | 328 | — |
 | `core.execution.engine_base` | 76 | — |
 | `core.execution.engines.agy.executor` | 795 | — |
 | `core.execution.engines.claude._sdk_hooks（非公開）` | 673 | — |
 | `core.execution.engines.claude._sdk_interrupt（非公開）` | 112 | — |
-| `core.execution.engines.claude._sdk_options（非公開）` | 653 | — |
+| `core.execution.engines.claude._sdk_options（非公開）` | 659 | — |
 | `core.execution.engines.claude._sdk_patch（非公開）` | 261 | — |
 | `core.execution.engines.claude._sdk_security（非公開）` | 314 | — |
 | `core.execution.engines.claude._sdk_session（非公開）` | 586 | — |
@@ -305,7 +310,7 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.execution.engines.cursor.executor` | 686 | — |
 | `core.execution.engines.gemini.executor` | 461 | — |
 | `core.execution.engines.grok.executor` | 1033 | — |
-| `core.execution.engines.litellm._litellm_context（非公開）` | 532 | — |
+| `core.execution.engines.litellm._litellm_context（非公開）` | 534 | — |
 | `core.execution.engines.litellm._litellm_tools（非公開）` | 422 | — |
 | `core.execution.engines.litellm._llm_call（非公開）` | 326 | — |
 | `core.execution.engines.litellm.executor` | 1068 | — |
@@ -316,14 +321,16 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.execution.mcp_env` | 39 | — |
 | `core.execution.process_runner` | 184 | — |
 | `core.execution.reminder` | 128 | — |
+| `core.execution.session.board_reply` | 100 | — |
 | `core.execution.session.engine_session` | 160 | — |
-| `core.execution.session.session_context` | 114 | — |
+| `core.execution.session.meeting` | 9 | — |
+| `core.execution.session.session_context` | 119 | — |
 | `core.execution.session.session_ids` | 116 | — |
 | `core.execution.session.session_store` | 139 | — |
 | `core.execution.session.session_types` | 73 | — |
 | `core.execution.tool_evidence` | 182 | — |
 | `core.execution.watchdog` | 139 | — |
-| `core.execution.workspace_env` | 71 | — |
+| `core.execution.workspace_env` | 75 | — |
 
 ## `core.execution.engines`
 
@@ -397,6 +404,24 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 |---|---:|---|
 | `core.execution.session` | 7 | — |
 
+## `core.hub`
+
+会社のタイムライン保存と既読位置。
+
+| モジュール | 行数 | docstring 1行目 |
+|---|---:|---|
+| `core.hub` | 41 | — |
+| `core.hub.avatar` | 167 | — |
+| `core.hub.boards` | 61 | — |
+| `core.hub.mcp_app` | 722 | — |
+| `core.hub.members` | 328 | — |
+| `core.hub.setup_prompt` | 186 | — |
+| `core.hub.silence` | 123 | — |
+| `core.hub.timeline` | 361 | — |
+| `core.hub.timeline_activity` | 159 | — |
+| `core.hub.timeline_human` | 297 | — |
+| `core.hub.wake` | 378 | — |
+
 ## `core.i18n`
 
 翻訳カタログと言語選択。
@@ -405,26 +430,27 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 |---|---:|---|
 | `core.i18n` | 135 | Lightweight i18n support for runtime strings. |
 | `core.i18n.strings.communication` | 46 | Domain-specific i18n strings. |
-| `core.i18n.strings.company` | 14 | Localized strings for company management. |
+| `core.i18n.strings.company` | 18 | Localized strings for company management. |
 | `core.i18n.strings.config` | 860 | Domain-specific i18n strings. |
 | `core.i18n.strings.discord` | 54 | — |
 | `core.i18n.strings.execution` | 270 | Domain-specific i18n strings. |
-| `core.i18n.strings.handler` | 426 | Domain-specific i18n strings (handler part 1). |
+| `core.i18n.strings.handler` | 870 | Domain-specific i18n strings (handler part 1). |
 | `core.i18n.strings.handler_ext` | 393 | Domain-specific i18n strings (handler part 2). |
 | `core.i18n.strings.lifecycle` | 104 | Domain-specific i18n strings. |
-| `core.i18n.strings.memory` | 418 | Domain-specific i18n strings. |
+| `core.i18n.strings.memory` | 452 | Domain-specific i18n strings. |
 | `core.i18n.strings.migrate` | 124 | — |
 | `core.i18n.strings.misc` | 574 | Domain-specific i18n strings. |
 | `core.i18n.strings.misc_routes` | 21 | Domain-specific i18n strings (legacy route modules). |
 | `core.i18n.strings.models` | 70 | Localized CLI messages for model inspection. |
 | `core.i18n.strings.phone` | 127 | — |
 | `core.i18n.strings.room_manager` | 41 | i18n strings for meeting room manager. |
-| `core.i18n.strings.server` | 341 | Domain-specific i18n strings. |
+| `core.i18n.strings.server` | 411 | Domain-specific i18n strings. |
 | `core.i18n.strings.supervisor` | 195 | Domain-specific i18n strings. |
 | `core.i18n.strings.tmp` | 74 | — |
 | `core.i18n.strings.tooling` | 175 | Domain-specific i18n strings (tool prompts and tooling). |
-| `core.i18n.strings.tooling_schema` | 546 | Domain-specific i18n strings (schema.*). |
+| `core.i18n.strings.tooling_schema` | 548 | Domain-specific i18n strings (schema.*). |
 | `core.i18n.strings.tooling_schema_ext` | 173 | Domain-specific i18n strings (schema.* part 2). |
+| `core.i18n.strings.vault` | 103 | Domain-specific i18n strings for vault and 1Password operations. |
 | `core.i18n.strings.zoom` | 26 | — |
 
 ## `core.i18n.strings`
@@ -433,7 +459,7 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
-| `core.i18n.strings` | 65 | Merge all domain string modules into a single dict. |
+| `core.i18n.strings` | 67 | Merge all domain string modules into a single dict. |
 
 ## `core.infra`
 
@@ -444,9 +470,11 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.infra` | 6 | — |
 | `core.infra.event_export` | 431 | — |
 | `core.infra.execution_sdk_preflight` | 128 | — |
-| `core.infra.gpu` | 173 | — |
-| `core.infra.logging_config` | 650 | Centralized logging configuration for AnimaWorks. |
-| `core.infra.runtime_init` | 430 | First-launch initialization: copy templates to runtime data directory. |
+| `core.infra.gpu` | 238 | — |
+| `core.infra.inference` | 127 | — |
+| `core.infra.log_queue` | 394 | Non-blocking log delivery for the server process. |
+| `core.infra.logging_config` | 662 | Centralized logging configuration for AnimaWorks. |
+| `core.infra.runtime_init` | 447 | First-launch initialization: copy templates to runtime data directory. |
 | `core.infra.startup_progress` | 191 | — |
 | `core.infra.tmp_cleanup` | 254 | — |
 
@@ -499,7 +527,6 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.integrations.google_calendar` | 615 | — |
 | `core.integrations.google_sheets` | 470 | — |
 | `core.integrations.google_tasks` | 445 | AnimaWorks Google Tasks tool -- Google Tasks API access. |
-| `core.integrations.image.atlascloud` | 156 | Optional Atlas Cloud backend for character images and reference edits. |
 | `core.integrations.image.codex` | 370 | Codex CLI image generation client (image_gen tool via local codex). |
 | `core.integrations.image.constants` | 57 | URL constants, timeouts, and execution profiles for image/3D generation. |
 | `core.integrations.image.diffusers_local` | 905 | Local Diffusers-backed image generation helpers. |
@@ -510,7 +537,7 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.integrations.image.openai` | 397 | Codex built-in GPT Image client for character portrait generation. |
 | `core.integrations.image.prompts` | 279 | Prompt constants for bustup, chibi, and expression variants. |
 | `core.integrations.image.utils` | 169 | Shared utilities for image/3D generation clients. |
-| `core.integrations.image_gen` | 433 | Character image & 3-D model generation tool for AnimaWorks. |
+| `core.integrations.image_gen` | 428 | Character image & 3-D model generation tool for AnimaWorks. |
 | `core.integrations.local_llm` | 552 | AnimaWorks local LLM tool -- Ollama API client. |
 | `core.integrations.notebooklm` | 627 | AnimaWorks NotebookLM tool -- Google NotebookLM integration. |
 | `core.integrations.notion` | 861 | Notion integration for AnimaWorks. |
@@ -550,7 +577,7 @@ LLM エラー分類、レート制御、リトライの共通機能。
 | `core.llm.guard.error_classifier` | 805 | Centralized LLM API error classification for coordinated recovery. |
 | `core.llm.guard.rate_guard` | 341 | Cross-process LLM rate guard (fleet-wide circuit breaker). |
 | `core.llm.helper_completion` | 145 | — |
-| `core.llm.oneshot` | 951 | Shared LLM helper utilities for memory-management modules. |
+| `core.llm.oneshot` | 998 | Shared LLM helper utilities for memory-management modules. |
 
 ## `core.llm.guard`
 
@@ -579,13 +606,13 @@ Model Context Protocol サーバーとクライアント。
 | `core.memory` | 20 | — |
 | `core.memory._llm_parse（非公開）` | 185 | Shared LLM-output parsing helpers for the memory pipeline. |
 | `core.memory.config_reader` | 31 | — |
-| `core.memory.conversation.compression` | 322 | Compression logic for conversation memory. |
+| `core.memory.conversation.compression` | 324 | Compression logic for conversation memory. |
 | `core.memory.conversation.finalize` | 497 | Session finalization for conversation memory. |
 | `core.memory.conversation.memory` | 349 | Conversation memory (会話記憶 / ワーキングメモリ) management. |
 | `core.memory.conversation.models` | 149 | Data classes and constants for conversation memory. |
 | `core.memory.conversation.prompt` | 270 | Prompt building functions for conversation memory. |
 | `core.memory.conversation.shortterm` | 313 | Short-term memory (短期記憶) management. |
-| `core.memory.conversation.state_update` | 49 | State update functions for conversation memory finalization. |
+| `core.memory.conversation.state_update` | 55 | State update functions for conversation memory finalization. |
 | `core.memory.conversation.streaming_journal` | 495 | — |
 | `core.memory.facts.chunking` | 91 | — |
 | `core.memory.facts.config` | 85 | — |
@@ -607,17 +634,17 @@ Model Context Protocol サーバーとクライアント。
 | `core.memory.maintenance.background_review` | 565 | — |
 | `core.memory.maintenance.consolidation` | 1190 | — |
 | `core.memory.maintenance.cron_logger` | 159 | — |
-| `core.memory.maintenance.cron_noop` | 241 | — |
+| `core.memory.maintenance.cron_noop` | 325 | — |
 | `core.memory.maintenance.distillation` | 548 | — |
 | `core.memory.maintenance.forgetting` | 588 | — |
-| `core.memory.maintenance.housekeeping` | 1970 | — |
+| `core.memory.maintenance.housekeeping` | 1959 | — |
 | `core.memory.maintenance.hygiene` | 75 | — |
 | `core.memory.maintenance.reconsolidation` | 669 | — |
 | `core.memory.maintenance.resolution_tracker` | 60 | — |
 | `core.memory.manager` | 711 | — |
 | `core.memory.peer_profiles` | 37 | — |
 | `core.memory.priming.channel_a` | 70 | — |
-| `core.memory.priming.channel_b` | 539 | — |
+| `core.memory.priming.channel_b` | 615 | — |
 | `core.memory.priming.channel_c` | 611 | — |
 | `core.memory.priming.channel_e` | 205 | — |
 | `core.memory.priming.channel_f` | 215 | — |
@@ -626,14 +653,14 @@ Model Context Protocol サーバーとクライアント。
 | `core.memory.priming.engine` | 503 | — |
 | `core.memory.priming.format` | 124 | — |
 | `core.memory.priming.items` | 59 | — |
-| `core.memory.priming.outbound` | 142 | — |
+| `core.memory.priming.outbound` | 245 | — |
 | `core.memory.priming.policy` | 25 | — |
 | `core.memory.priming.result` | 76 | — |
 | `core.memory.priming.utils` | 284 | — |
 | `core.memory.rag.cli_access` | 228 | CLI access to phase3 vector stores through the active owner or server. |
 | `core.memory.rag.contextual_header` | 163 | — |
 | `core.memory.rag.direct_access` | 24 | — |
-| `core.memory.rag.embedding` | 393 | — |
+| `core.memory.rag.embedding` | 432 | — |
 | `core.memory.rag.endpoints` | 79 | — |
 | `core.memory.rag.episode_time` | 46 | — |
 | `core.memory.rag.exclusion` | 38 | — |
@@ -650,7 +677,7 @@ Model Context Protocol サーバーとクライアント。
 | `core.memory.rag.shared_check_registry` | 140 | — |
 | `core.memory.rag.shared_meta` | 162 | — |
 | `core.memory.rag.sqlite_health` | 413 | — |
-| `core.memory.rag.store` | 804 | — |
+| `core.memory.rag.store` | 834 | — |
 | `core.memory.rag.vector_client` | 497 | — |
 | `core.memory.rag.vector_ops` | 88 | Conversion between vector API requests and the MemoryService wire format. |
 | `core.memory.rag.vector_registry` | 160 | — |
@@ -661,7 +688,7 @@ Model Context Protocol サーバーとクライアント。
 | `core.memory.retrieval.pipeline` | 92 | — |
 | `core.memory.retrieval.query_expansion` | 496 | — |
 | `core.memory.retrieval.rag_search` | 1149 | — |
-| `core.memory.retrieval.reranker` | 262 | — |
+| `core.memory.retrieval.reranker` | 280 | — |
 | `core.memory.retrieval.rrf` | 107 | — |
 | `core.memory.retrieval.search_metadata` | 108 | — |
 | `core.memory.retrieval.time_expr` | 230 | — |
@@ -742,14 +769,20 @@ anima 間および外部とのメッセージ配送。
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
 | `core.messaging` | 6 | — |
-| `core.messaging.board_fanout` | 98 | — |
+| `core.messaging.board` | 504 | — |
+| `core.messaging.board_client` | 55 | — |
+| `core.messaging.board_deliveries` | 137 | — |
+| `core.messaging.board_fanout` | 237 | — |
+| `core.messaging.board_reads` | 306 | — |
 | `core.messaging.discord_origin_threads` | 105 | — |
 | `core.messaging.discord_webhooks` | 506 | — |
+| `core.messaging.flows` | 676 | — |
 | `core.messaging.inbox_quiet_window` | 38 | — |
 | `core.messaging.meeting_room_store` | 130 | — |
-| `core.messaging.messenger` | 1084 | — |
+| `core.messaging.mentions` | 32 | — |
+| `core.messaging.messenger` | 1123 | — |
 | `core.messaging.outbound` | 448 | — |
-| `core.messaging.outbound_auto` | 635 | — |
+| `core.messaging.outbound_auto` | 648 | — |
 | `core.messaging.recipient_status` | 79 | — |
 | `core.messaging.reply_grants` | 253 | — |
 | `core.messaging.sender` | 34 | — |
@@ -764,7 +797,7 @@ anima 間および外部とのメッセージ配送。
 | `core.migrations.registry` | 149 | — |
 | `core.migrations.standard_files_rollback` | 161 | Rollback support for the standard workspace-file migration (A2). |
 | `core.migrations.steps` | 1474 | Migration step implementations for AnimaWorks runtime data. |
-| `core.migrations.template_sync` | 137 | — |
+| `core.migrations.template_sync` | 142 | — |
 | `core.migrations.tracker` | 157 | — |
 
 ## `core.notification`
@@ -778,12 +811,12 @@ anima 間および外部とのメッセージ配送。
 | `core.notification.channels.discord` | 310 | — |
 | `core.notification.channels.line` | 86 | — |
 | `core.notification.channels.ntfy` | 87 | — |
-| `core.notification.channels.slack` | 261 | — |
+| `core.notification.channels.slack` | 263 | — |
 | `core.notification.channels.telegram` | 91 | — |
 | `core.notification.channels.web` | 65 | — |
-| `core.notification.interactive` | 612 | — |
-| `core.notification.notifier` | 338 | — |
-| `core.notification.reply_routing` | 535 | — |
+| `core.notification.interactive` | 630 | — |
+| `core.notification.notifier` | 485 | — |
+| `core.notification.reply_routing` | 584 | — |
 | `core.notification.slack_names` | 67 | — |
 
 ## `core.notification.channels`
@@ -814,13 +847,13 @@ Twilio 電話チャネルの音声合成、通話状態、Webhook 管理。
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
 | `core.phone` | 7 | — |
-| `core.phone.alert` | 218 | — |
+| `core.phone.alert` | 235 | — |
 | `core.phone.audio_store` | 81 | — |
 | `core.phone.session` | 66 | — |
-| `core.phone.speech` | 83 | — |
+| `core.phone.speech` | 96 | — |
 | `core.phone.stream_tokens` | 101 | — |
 | `core.phone.stream_transport` | 120 | — |
-| `core.phone.twilio_client` | 194 | — |
+| `core.phone.twilio_client` | 227 | — |
 | `core.phone.urgent` | 46 | — |
 
 ## `core.platform`
@@ -831,11 +864,11 @@ Twilio 電話チャネルの音声合成、通話状態、Webhook 管理。
 |---|---:|---|
 | `core.platform` | 4 | — |
 | `core.platform.agy` | 32 | — |
-| `core.platform.atomic_io` | 205 | — |
+| `core.platform.atomic_io` | 215 | — |
 | `core.platform.claude_code` | 201 | — |
 | `core.platform.codex` | 346 | — |
 | `core.platform.cursor` | 60 | — |
-| `core.platform.env` | 91 | — |
+| `core.platform.env` | 93 | — |
 | `core.platform.fd_limits` | 60 | — |
 | `core.platform.gemini` | 42 | — |
 | `core.platform.grok` | 40 | — |
@@ -846,7 +879,7 @@ Twilio 電話チャネルの音声合成、通話状態、Webhook 管理。
 | `core.platform.processing_lease` | 349 | — |
 | `core.platform.scratch` | 105 | — |
 | `core.platform.state_writer` | 1025 | — |
-| `core.platform.status_store` | 54 | — |
+| `core.platform.status_store` | 60 | — |
 | `core.platform.subprocess_entries` | 23 | — |
 | `core.platform.tasks` | 35 | — |
 
@@ -860,7 +893,7 @@ Twilio 電話チャネルの音声合成、通話状態、Webhook 管理。
 | `core.prompt.assembler` | 307 | — |
 | `core.prompt.builder` | 1342 | — |
 | `core.prompt.context` | 497 | Context window usage tracker. |
-| `core.prompt.messaging` | 147 | — |
+| `core.prompt.messaging` | 150 | — |
 | `core.prompt.org_context` | 379 | — |
 | `core.prompt.sections` | 52 | — |
 
@@ -907,8 +940,8 @@ anima メインの実行時コンポーネント、プロセス間通信、タ�
 | `core.runtime.scheduler_manager` | 1297 | APScheduler management for heartbeat and cron tasks. |
 | `core.runtime.state_writer` | 27 | — |
 | `core.runtime.streaming_handler` | 452 | Streaming IPC message handler. |
-| `core.runtime.task_runner` | 1057 | Disposable task runner entry point. |
-| `core.runtime.task_runner_supervisor` | 1446 | Anima-main-side lifecycle manager for disposable task runner processes. |
+| `core.runtime.task_runner` | 1115 | Disposable task runner entry point. |
+| `core.runtime.task_runner_supervisor` | 1513 | Anima-main-side lifecycle manager for disposable task runner processes. |
 | `core.runtime.transport` | 240 | Transport helpers for IPC server/client communication. |
 
 ## `core.skills`
@@ -994,7 +1027,7 @@ anima メインの実行時コンポーネント、プロセス間通信、タ�
 | `core.tasks.external.sources.gmail` | 124 | Gmail external tasks collector (unread inbox, last 7 days). |
 | `core.tasks.external.sources.slack` | 184 | Slack external tasks collector (unreplied mentions via message cache). |
 | `core.tasks.external.store` | 51 | Atomic JSON snapshot store for external tasks. |
-| `core.tasks.pending_executor` | 1733 | Execute claimed TaskStore work in background lanes. |
+| `core.tasks.pending_executor` | 1744 | Execute claimed TaskStore work in background lanes. |
 | `core.tasks.queue` | 554 | — |
 | `core.tasks.waiting` | 81 | — |
 | `core.tasks.wake` | 70 | Cross-process wake fan-out for the PendingTaskExecutor. |
@@ -1039,13 +1072,13 @@ anima メインの実行時コンポーネント、プロセス間通信、タ�
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
 | `core.tooling` | 1 | Tooling package; import specific modules to avoid eager handler loading. |
-| `core.tooling._handler_protocols（非公開）` | 235 | Structural host protocols for the compositional mixins. |
+| `core.tooling._handler_protocols（非公開）` | 234 | Structural host protocols for the compositional mixins. |
 | `core.tooling.codex_command_hook` | 31 | Core command-policy decision for Codex's PreToolUse hook. |
 | `core.tooling.dispatch` | 256 | — |
-| `core.tooling.handler` | 966 | — |
-| `core.tooling.handler_base` | 335 | — |
+| `core.tooling.handler` | 994 | — |
+| `core.tooling.handler_base` | 334 | — |
 | `core.tooling.handler_chat_files` | 87 | — |
-| `core.tooling.handler_comms` | 1233 | — |
+| `core.tooling.handler_comms` | 1298 | — |
 | `core.tooling.handler_create_anima` | 101 | — |
 | `core.tooling.handler_delegation` | 320 | — |
 | `core.tooling.handler_exec` | 374 | — |
@@ -1053,19 +1086,19 @@ anima メインの実行時コンポーネント、プロセス間通信、タ�
 | `core.tooling.handler_memory` | 1516 | — |
 | `core.tooling.handler_org` | 39 | — |
 | `core.tooling.handler_org_dashboard` | 203 | — |
-| `core.tooling.handler_perms` | 446 | — |
+| `core.tooling.handler_perms` | 448 | — |
 | `core.tooling.handler_skills` | 874 | — |
 | `core.tooling.handler_subordinate_control` | 457 | — |
 | `core.tooling.handler_workspace` | 279 | — |
 | `core.tooling.heartbeat_snapshot` | 472 | — |
 | `core.tooling.org_helpers` | 158 | — |
 | `core.tooling.permissions` | 344 | — |
-| `core.tooling.policy.action_gate` | 188 | — |
+| `core.tooling.policy.action_gate` | 189 | — |
 | `core.tooling.policy.command_policy` | 508 | — |
 | `core.tooling.policy.registry` | 65 | — |
 | `core.tooling.policy.schemas.admin` | 221 | — |
 | `core.tooling.policy.schemas.builder` | 79 | — |
-| `core.tooling.policy.schemas.channel` | 118 | — |
+| `core.tooling.policy.schemas.channel` | 122 | — |
 | `core.tooling.policy.schemas.chat_files` | 42 | — |
 | `core.tooling.policy.schemas.converters` | 27 | — |
 | `core.tooling.policy.schemas.loader` | 101 | — |
@@ -1077,12 +1110,12 @@ anima メインの実行時コンポーネント、プロセス間通信、タ�
 | `core.tooling.policy.schemas.task` | 209 | — |
 | `core.tooling.policy.schemas.workspace` | 46 | — |
 | `core.tooling.policy.submit_tasks` | 91 | — |
-| `core.tooling.policy.surface` | 270 | — |
+| `core.tooling.policy.surface` | 266 | — |
 | `core.tooling.policy.tool_content` | 42 | — |
 | `core.tooling.result_compressor` | 275 | — |
 | `core.tooling.skill_creator` | 120 | — |
 | `core.tooling.skill_promotion_tool` | 176 | — |
-| `core.tooling.standalone` | 322 | — |
+| `core.tooling.standalone` | 329 | — |
 | `core.tooling.tool_context` | 17 | Shared runtime state passed to ToolHandler mixin delegates. |
 
 ## `core.tooling.policy`
@@ -1109,7 +1142,7 @@ LLM 利用量とコストの記録・集計。
 |---|---:|---|
 | `core.usage` | 1 | Token usage accounting and per-Anima token budgets. |
 | `core.usage.token_budget` | 73 | — |
-| `core.usage.token_usage` | 605 | — |
+| `core.usage.token_usage` | 612 | — |
 
 ## `core.voice`
 
@@ -1118,7 +1151,7 @@ LLM 利用量とコストの記録・集計。
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
 | `core.voice` | 7 | Voice chat subsystem — STT, TTS, and session orchestration. |
-| `core.voice.audio_codec` | 161 | — |
+| `core.voice.audio_codec` | 183 | — |
 | `core.voice.emotion_style` | 114 | — |
 | `core.voice.front` | 385 | Voice front lane — lightweight speech-first chat path via a local LLM. |
 | `core.voice.front_conversation` | 694 | Transport-agnostic front-lane conversation and delegation handling. |
@@ -1131,10 +1164,11 @@ LLM 利用量とコストの記録・集計。
 | `core.voice.transport` | 21 | Transport protocol for voice-session output. |
 | `core.voice.tts_base` | 63 | TTS abstract base — provider interface and config. |
 | `core.voice.tts_elevenlabs` | 133 | ElevenLabs TTS provider — REST API streaming. |
-| `core.voice.tts_factory` | 47 | TTS provider factory. |
+| `core.voice.tts_factory` | 49 | TTS provider factory. |
 | `core.voice.tts_gemini` | 220 | Gemini TTS provider — Gemini API ``streamGenerateContent`` (SSE streaming). |
 | `core.voice.tts_irodori` | 79 | Irodori-TTS provider — HTTP API. |
 | `core.voice.tts_sbv2` | 112 | Style-BERT-VITS2 / AivisSpeech TTS provider. |
+| `core.voice.tts_silero` | 132 | Silero TTS provider for AnimaWorks. |
 | `core.voice.tts_voicevox` | 110 | VOICEVOX TTS provider — Engine HTTP API. |
 | `core.voice.turn_detector` | 398 | — |
 | `core.voice.voice_config` | 76 | — |
@@ -1146,12 +1180,14 @@ LLM 利用量とコストの記録・集計。
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
 | `server` | 7 | — |
-| `server.app` | 1470 | — |
+| `server.app` | 1622 | — |
 | `server.avatar_upload` | 116 | — |
+| `server.board_hooks` | 203 | — |
 | `server.enclave_delivery` | 327 | Collect completed enclave ask jobs and deliver them to host inboxes. |
 | `server.events` | 56 | — |
 | `server.internal_auth` | 232 | — |
 | `server.localhost` | 86 | — |
+| `server.loop_watchdog` | 102 | Report event loop stalls in the log, with the stack that caused them. |
 | `server.project_tasks` | 166 | Read Obsidian Projects DB task metadata for meeting setup. |
 | `server.reload_manager` | 115 | — |
 | `server.room_manager` | 787 | Meeting room lifecycle, orchestration, and minutes generation. |
@@ -1168,11 +1204,11 @@ LLM 利用量とコストの記録・集計。
 | `server.gateways` | 1 | Inbound chat/meeting gateways (Slack, Discord, Zoom, GitHub) run by the server. |
 | `server.gateways.discord_channel_sync` | 355 | — |
 | `server.gateways.discord_debate_threads` | 190 | Debate threads: Discord threads where several Animas discuss one record. |
-| `server.gateways.discord_gateway` | 1047 | — |
+| `server.gateways.discord_gateway` | 1070 | — |
 | `server.gateways.github_gateway` | 534 | — |
-| `server.gateways.slack_channel_sync` | 505 | — |
+| `server.gateways.slack_channel_sync` | 515 | — |
 | `server.gateways.slack_interactive` | 239 | — |
-| `server.gateways.slack_socket` | 1146 | — |
+| `server.gateways.slack_socket` | 1243 | — |
 | `server.gateways.zoom_gateway` | 700 | — |
 
 ## `server.routes`
@@ -1181,44 +1217,47 @@ LLM 利用量とコストの記録・集計。
 
 | モジュール | 行数 | docstring 1行目 |
 |---|---:|---|
-| `server.routes` | 65 | — |
-| `server.routes.animas` | 1297 | — |
+| `server.routes` | 71 | — |
+| `server.routes.animas` | 1325 | — |
 | `server.routes.approve` | 89 | — |
 | `server.routes.assets` | 2323 | — |
 | `server.routes.attachment_preview` | 741 | — |
-| `server.routes.auth` | 133 | — |
-| `server.routes.channels` | 497 | — |
-| `server.routes.chat` | 459 | — |
+| `server.routes.auth` | 147 | — |
+| `server.routes.channels` | 973 | — |
+| `server.routes.chat` | 496 | — |
 | `server.routes.chat_chunk_handler` | 289 | — |
 | `server.routes.chat_emotion` | 8 | — |
 | `server.routes.chat_files` | 99 | — |
 | `server.routes.chat_images` | 80 | — |
 | `server.routes.chat_models` | 60 | — |
-| `server.routes.chat_producer` | 346 | — |
+| `server.routes.chat_producer` | 364 | — |
 | `server.routes.chat_resume` | 114 | — |
 | `server.routes.chat_ui_state` | 101 | — |
 | `server.routes.chat_ws_effects` | 55 | — |
 | `server.routes.ci_autofix` | 276 | — |
 | `server.routes.config_routes` | 464 | — |
 | `server.routes.external_tasks` | 261 | — |
-| `server.routes.internal` | 1574 | — |
+| `server.routes.hub` | 102 | — |
+| `server.routes.internal` | 1631 | — |
 | `server.routes.logs_routes` | 217 | — |
 | `server.routes.media_proxy` | 186 | — |
 | `server.routes.memory_routes` | 532 | — |
-| `server.routes.phone` | 404 | — |
+| `server.routes.phone` | 419 | — |
 | `server.routes.phone_stream` | 258 | — |
 | `server.routes.room` | 1082 | Meeting room API routes with SSE streaming. |
-| `server.routes.sessions` | 734 | — |
+| `server.routes.sessions` | 951 | — |
 | `server.routes.setup` | 639 | — |
 | `server.routes.skills` | 132 | — |
 | `server.routes.sns_search` | 55 | — |
-| `server.routes.system` | 1335 | — |
+| `server.routes.system` | 1341 | — |
 | `server.routes.taskboard` | 237 | — |
+| `server.routes.timeline` | 249 | — |
 | `server.routes.usage_routes` | 1505 | — |
-| `server.routes.users` | 280 | — |
-| `server.routes.voice` | 223 | Voice chat WebSocket endpoint; per-Anima status.json settings use shared helpers. |
-| `server.routes.webhooks` | 503 | — |
-| `server.routes.websocket_route` | 46 | — |
+| `server.routes.users` | 299 | — |
+| `server.routes.vault_routes` | 536 | — |
+| `server.routes.voice` | 227 | Voice chat WebSocket endpoint; per-Anima status.json settings use shared helpers. |
+| `server.routes.webhooks` | 518 | — |
+| `server.routes.websocket_route` | 50 | — |
 
 ## `server.services`
 
@@ -1238,11 +1277,11 @@ LLM 利用量とコストの記録・集計。
 | `server.supervisor` | 23 | Server-level supervision APIs for managing Anima processes. |
 | `server.supervisor._manager_protocols（非公開）` | 85 | Structural host protocols for the compositional mixins. |
 | `server.supervisor._mgr_health（非公開）` | 496 | Health check mixin for ProcessSupervisor. |
-| `server.supervisor._mgr_rag_repair（非公開）` | 268 | Supervised RAG repair mixin for ProcessSupervisor. |
-| `server.supervisor._mgr_reconcile（非公開）` | 325 | Reconciliation mixin for ProcessSupervisor. |
-| `server.supervisor._mgr_scheduler（非公開）` | 1512 | System scheduler mixin for ProcessSupervisor. |
+| `server.supervisor._mgr_rag_repair（非公開）` | 278 | Supervised RAG repair mixin for ProcessSupervisor. |
+| `server.supervisor._mgr_reconcile（非公開）` | 338 | Reconciliation mixin for ProcessSupervisor. |
+| `server.supervisor._mgr_scheduler（非公開）` | 1544 | System scheduler mixin for ProcessSupervisor. |
 | `server.supervisor.activity_schedule` | 100 | — |
 | `server.supervisor.auto_updater` | 198 | — |
-| `server.supervisor.manager` | 1329 | Process Supervisor - Manages lifecycle of Anima child processes. |
-| `server.supervisor.process_handle` | 824 | Process handle for managing child Anima processes. |
+| `server.supervisor.manager` | 1361 | Process Supervisor - Manages lifecycle of Anima child processes. |
+| `server.supervisor.process_handle` | 828 | Process handle for managing child Anima processes. |
 | `server.supervisor.restart_state` | 169 | Unified restart state machine for ProcessSupervisor. |

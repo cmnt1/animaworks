@@ -48,10 +48,13 @@ def ensure_runtime_dir(*, skip_animas: bool = False) -> Path:
 
         assert_supported_runtime_version(data_dir)
         # Run supported migrations and synchronize bundled runtime templates.
-        try:
-            _run_auto_migrations(data_dir)
-        except Exception:
-            logger.exception("Auto-migration failed — partial state may exist; run 'animaworks migrate' manually")
+        # Migrations rewrite root-owned settings, so only a process that may
+        # write them runs them: the server at startup, or an offline CLI.
+        if _may_write_settings(data_dir):
+            try:
+                _run_auto_migrations(data_dir)
+            except Exception:
+                logger.exception("Auto-migration failed — partial state may exist; run 'animaworks migrate' manually")
         # Incremental sync must run on every startup (not as a one-shot
         # migration step) so new common_skills/common_knowledge templates
         # reach existing installations after upgrades.
@@ -354,21 +357,17 @@ def _ensure_runtime_only_dirs(data_dir: Path) -> None:
         pass
     (data_dir / "shared" / "users").mkdir(parents=True, exist_ok=True)
     (data_dir / "shared" / "channels").mkdir(parents=True, exist_ok=True)
-    dm_logs_dir = data_dir / "shared" / "dm_logs"
-    dm_logs_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        dm_logs_dir.chmod(0o700)
-    except OSError:
-        pass
     (data_dir / "tmp" / "attachments").mkdir(parents=True, exist_ok=True)
     (data_dir / "common_skills").mkdir(parents=True, exist_ok=True)
     (data_dir / "common_knowledge").mkdir(parents=True, exist_ok=True)
     (data_dir / "reference").mkdir(parents=True, exist_ok=True)
 
-    # Create initial shared channels
+    # Create initial shared channels. A channel with a meta file is managed
+    # (an archived one keeps only its closed meta), so it is left as is.
+    channels_dir = data_dir / "shared" / "channels"
     for channel in ("general", "ops"):
-        channel_file = data_dir / "shared" / "channels" / f"{channel}.jsonl"
-        if not channel_file.exists():
+        channel_file = channels_dir / f"{channel}.jsonl"
+        if not channel_file.exists() and not (channels_dir / f"{channel}.meta.json").exists():
             channel_file.touch()
 
 
@@ -408,6 +407,24 @@ def _create_default_config(data_dir: Path) -> None:
 
 
 # ── Unified migration on startup ────────────────────────────
+
+
+def _may_write_settings(data_dir: Path) -> bool:
+    """Return whether this process may write the root-owned settings in *data_dir*.
+
+    A CLI command run while the server is up (for example ``animaworks send``)
+    may not, and neither may anima or task-runner processes. Their migration
+    steps would fail on every invocation, and the server already ran the
+    migrations when it started.
+    """
+    from core.platform.process_role import assert_settings_write_allowed
+
+    try:
+        assert_settings_write_allowed(data_dir / "config.json")
+    except PermissionError as exc:
+        logger.debug("Skipping auto-migration: %s", exc)
+        return False
+    return True
 
 
 def _run_auto_migrations(data_dir: Path) -> None:

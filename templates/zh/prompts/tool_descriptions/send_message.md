@@ -1,0 +1,1 @@
+向其他 Anima 或人类发送 DM。发给人类的 DM 会通过外部频道（如 Slack）自动发送。同一 run 中，每个收件人最多发送 1 条。收件人数量不限。intent 只能是 'report' 或 'question'。用于报告或提问。面向所有人共享请使用 `animaworks-tool board post <channel> <text>`，委派任务请使用 delegate_task。

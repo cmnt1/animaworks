@@ -31,7 +31,7 @@ Heartbeat / Cron / チーム設計 / 記憶 / コスト最適化の要点が1枚
 | メッセージの送り方がわからない | `reference/communication/messaging-guide.md` |
 | Board（共有チャネル）の使い方がわからない | `communication/board-guide.md` |
 | どのチャネルで周知するか迷う（#ops / #general / 部門チャネル / スレッド） | `communication/broadcasting-guide.md` |
-| 指示の出し方・報告の仕方がわからない | `reference/communication/instruction-patterns.md` / `reference/communication/reporting-guide.md` |
+| 社外 AI を Hub につなぐ方法がわからない | `communication/hub-guide.md` || 指示の出し方・報告の仕方がわからない | `reference/communication/instruction-patterns.md` / `reference/communication/reporting-guide.md` |
 | 委譲・完了報告・エスカレーションの必須項目を確認したい | `communication/message-quality-protocol.md` |
 | Inbox 起動やメッセージ送信の挙動を確認したい | `communication/sending-limits.md` |
 | 人間への通知方法がわからない | `communication/call-human-guide.md` |
@@ -126,9 +126,9 @@ Heartbeat / Cron / チーム設計 / 記憶 / コスト最適化の要点が1枚
 | ファイル | 概要 |
 |---------|------|
 | `messaging-guide.md` | メッセージ送受信のガイド（send_message のパラメータ、スレッド管理、返信方針） |
-| `board-guide.md` | Board（共有チャネル）ガイド（post_channel / read_channel の使い分け、投稿ルール） |
+| `board-guide.md` | Board（共有チャネル）ガイド（CLIでの読み出し・投稿方法、投稿ルール） |
 | `broadcasting-guide.md` | 周知チャネル選択ガイド（#ops はオーナー通知専用、Anima 間は #general 基本、部門はドメインチャネル＋スレッド） |
-| `instruction-patterns.md` | 指示の出し方パターン集（明確な指示の書き方、委任パターン、進捗確認） |
+| `hub-guide.md` | AnimaWorks Hub ガイド（社外 AI の名簿、セットアップ文面、Board のルール） || `instruction-patterns.md` | 指示の出し方パターン集（明確な指示の書き方、委任パターン、進捗確認） |
 | `reporting-guide.md` | 報告・エスカレーションの方法（報告タイミング、フォーマット、緊急 vs 定期） |
 | `message-quality-protocol.md` | メッセージ品質プロトコル（委譲4項目・完了報告3項目・エスカレーション4項目の必須チェック） |
 | `sending-limits.md` | Inbox のファイル wake・メッセージ集約・run 内重複防止・ループ回避 |
@@ -187,9 +187,9 @@ Heartbeat / Cron / チーム設計 / 記憶 / コスト最適化の要点が1枚
 |-----------|--------|
 | 基礎, 入門, 全体像, エッセンシャル, 始め方, 概要 | `anatomy/essentials.md` |
 | メッセージ, send_message, 送信, 返信, スレッド, inbox | `reference/communication/messaging-guide.md` |
-| Board, チャネル, post_channel, read_channel | `communication/board-guide.md` |
+| Board, チャネル, `animaworks-tool board read`, `animaworks-tool board post` | `communication/board-guide.md` |
+| DM履歴, `animaworks-tool board dm-history`, 過去の会話 | `communication/board-guide.md` |
 | 周知, ブロードキャスト, 全体共有, #ops, #general, 部門チャネル, スレッド, エスカレーション | `communication/broadcasting-guide.md` |
-| DM履歴, read_dm_history, 過去の会話 | `communication/board-guide.md` |
 | 指示, 委任, タスク依頼, デリゲーション | `reference/communication/instruction-patterns.md` |
 | 報告, 日報, サマリー, 完了報告, エスカレーション | `reference/communication/reporting-guide.md` |
 | 品質プロトコル, 必須項目, 検証根拠, 完了条件, 委譲チェック | `communication/message-quality-protocol.md` |

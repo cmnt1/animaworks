@@ -170,6 +170,15 @@ class RAGConfig(BaseModel):
         ),
     )
     use_gpu: bool = False
+    chroma_native_threads: int = Field(
+        default=4,
+        ge=0,
+        description=(
+            "Upper limit on each of chroma's tokio and rayon thread pools, which otherwise "
+            "take one thread per CPU in every process that opens a vector store. "
+            "Takes effect when the process starts. 0 = chroma default."
+        ),
+    )
     min_retrieval_score: float = 0.3
     skill_match_min_score: float = 0.75
     repair_enabled: bool = True
@@ -226,13 +235,23 @@ class RAGConfig(BaseModel):
 class GPUConfig(BaseModel):
     """GPU device preferences for local ML components."""
 
-    embedding_device: Literal["auto", "cuda", "cpu"] = "auto"
-    reranker_device: Literal["auto", "cuda", "cpu"] = "cpu"
+    embedding_device: Literal["auto", "cuda", "mps", "cpu"] = "auto"
+    reranker_device: Literal["auto", "cuda", "mps", "cpu"] = "cpu"
     embedding_batch_size: int = Field(default=32, ge=1)
     embedding_bulk_yield_batches: int = Field(
         default=5,
         ge=1,
         description="Maximum consecutive embedding batches bulk work may yield to waiting interactive work.",
+    )
+    torch_num_threads: int = Field(
+        default=4,
+        ge=0,
+        description="torch intra-op CPU threads for embedding and reranking. 0 = torch default (one per core).",
+    )
+    torch_num_interop_threads: int = Field(
+        default=1,
+        ge=0,
+        description="torch inter-op CPU threads for embedding and reranking. 0 = torch default (one per core).",
     )
 
 
@@ -408,12 +427,21 @@ class HelperModelFallback(BaseModel):
 class HelperModelRole(BaseModel):
     """Model selection and one-shot policy for a single helper role."""
 
-    model: str | None = Field(default=None, description="Primary helper model identifier.")
+    model: str | None = Field(
+        default=None,
+        description=(
+            "Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, "
+            "reconsolidation, distillation) use the Anima's own model unless this is set on the role."
+        ),
+    )
     credential: str | None = Field(default=None, description="Credential name for the primary model.")
     fallbacks: list[HelperModelFallback] = Field(default_factory=list, description="Ordered explicit fallback models.")
     allow_agent_sdk_fallback: bool = Field(
         default=False,
-        description="Allow one-shot calls for this role to fall back to the Claude Agent SDK.",
+        description=(
+            "Allow one-shot calls for this role to fall back to the Claude Agent SDK. "
+            "On the Anima's own model it is allowed unless the role itself sets false."
+        ),
     )
     max_output_tokens: int | None = Field(
         default=None,
@@ -441,7 +469,17 @@ class HelperModelsConfig(BaseModel):
 class ImageGenConfig(BaseModel):
     """Configuration for image generation and style consistency."""
 
-    backend: Literal["api", "diffusers", "atlascloud"] = "api"
+    backend: Literal["api", "diffusers"] = "api"
+
+    @field_validator("backend", mode="before")
+    @classmethod
+    def _map_removed_backend(cls, v: object) -> object:
+        """Load configs that still name the removed Atlas Cloud backend as the default one."""
+        if v == "atlascloud":
+            logger.warning('image_gen.backend "atlascloud" was removed; using "api". Update config.json.')
+            return "api"
+        return v
+
     image_style: Literal["anime", "realistic"] = "realistic"
     prefer_codex: bool = True  # codex CLIがあれば画像生成に最優先で使う
     style_reference: str | None = None  # Path to organization-wide style reference image
@@ -539,6 +577,7 @@ class ExternalMessagingChannelConfig(BaseModel):
 
     enabled: bool = False
     mode: str = "socket"  # "socket" | "webhook"
+    channel_discovery: bool = False  # run Slack channel auto-discovery (SlackChannelSync); Slack only
     anima_mapping: dict[str, str] = {}  # channel_id → anima_name ("" = ignore this channel)
     default_anima: str = ""  # fallback anima for unmapped channels
     app_id_mapping: dict[str, str] = {}  # api_app_id → anima_name (per-Anima webhook routing)
@@ -665,6 +704,18 @@ class MediaProxyConfig(BaseModel):
     rate_limit_window_s: int = 60
 
 
+class HubConfig(BaseModel):
+    """Hub (company timeline / external MCP surface) configuration."""
+
+    enabled: bool = False
+    timeline_enabled: bool = False
+    company: str = ""
+    board: str = "hub"
+    extra_boards: list[str] = Field(default_factory=list)
+    public_hosts: list[str] = Field(default_factory=list)
+    max_posts_per_hour: int = 20
+
+
 class UsageGovernorConfig(BaseModel):
     """Fork quota monitoring and automatic activity control."""
 
@@ -708,7 +759,7 @@ class ServerConfig(BaseModel):
     ollama_total_timeout: int = 0  # Hard upper bound (seconds) on a single Ollama generation call; 0 = unlimited
     media_proxy: MediaProxyConfig = MediaProxyConfig()
     base_path: str = ""  # Reverse proxy sub-path (e.g. "/app"); empty = root deploy
-    internal_api_auth: Literal["off", "log", "enforce"] = "log"  # /api/internal/* caller verification
+    internal_api_auth: Literal["off", "log", "enforce"] = "enforce"  # /api/internal/* caller verification
 
     @model_validator(mode="after")
     def _validate_intervals(self) -> ServerConfig:
@@ -1099,6 +1150,10 @@ class GeminiTTSVoiceConfig(BaseModel):
     chunk_seconds: float = 1.0
 
 
+class SileroConfig(BaseModel):
+    base_url: str = "http://localhost:8000"
+
+
 class VoiceConfig(BaseModel):
     """Voice chat configuration."""
 
@@ -1126,6 +1181,7 @@ class VoiceConfig(BaseModel):
     style_bert_vits2: StyleBertVits2Config = StyleBertVits2Config()
     irodori: IrodoriConfig = IrodoriConfig()
     gemini: GeminiTTSVoiceConfig = GeminiTTSVoiceConfig()
+    silero: SileroConfig = SileroConfig()
 
 
 # ── UI Config ────────────────────────────────────────────────────────────────
@@ -1513,6 +1569,7 @@ class AnimaWorksConfig(BaseModel):
     human_notification: HumanNotificationConfig = HumanNotificationConfig()
     interaction: InteractionConfig = InteractionConfig()
     server: ServerConfig = ServerConfig()
+    hub: HubConfig = HubConfig()
     llm_rate_guard: LlmRateGuardConfig = LlmRateGuardConfig()
     mcp: MCPConfig = MCPConfig()
     external_messaging: ExternalMessagingConfig = ExternalMessagingConfig()
@@ -1592,6 +1649,7 @@ __all__ = [
     "HelperModelRole",
     "HelperModelsConfig",
     "HousekeepingConfig",
+    "HubConfig",
     "HumanNotificationConfig",
     "ImageGenConfig",
     "InboxConfig",
@@ -1599,6 +1657,7 @@ __all__ = [
     "InteractionConfig",
     "IrodoriConfig",
     "GeminiTTSVoiceConfig",
+    "SileroConfig",
     "LlmRateGuardConfig",
     "LocalLLMConfig",
     "LoggingConfig",

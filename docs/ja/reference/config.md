@@ -1,5 +1,5 @@
 <!-- 自動生成ファイル・編集禁止。再生成: uv run python scripts/gen_reference.py config -->
-<!-- generator: gen_reference/1  kind: config  source-sha256: 4cd22563726a6380bb4e4d77495f1ba97f9557bd8a23e01172e8b58eed0c2217 -->
+<!-- generator: gen_reference/1  kind: config  source-sha256: eb5b8d174ef4513f315f4ae5feeb9a74f5435a3b707ae00b4de7afa21908d3f2 -->
 
 # 設定リファレンス
 
@@ -169,92 +169,92 @@
 |---|---|---|---|
 | `helper_models` | `HelperModelsConfig` | `{HelperModelsConfig}` | 補助LLM呼び出しごとのモデル、認証情報、明示的な代替候補、one-shot方針。 |
 | `helper_models.episode_summary` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.episode_summary.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.episode_summary.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.episode_summary.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.episode_summary.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.episode_summary.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.episode_summary.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.episode_summary.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.episode_summary.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.episode_summary.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.fact_extraction` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.fact_extraction.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.fact_extraction.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.fact_extraction.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.fact_extraction.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.fact_extraction.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.fact_extraction.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.fact_extraction.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.fact_extraction.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.fact_extraction.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.fact_reconcile` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.fact_reconcile.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.fact_reconcile.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.fact_reconcile.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.fact_reconcile.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.fact_reconcile.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.fact_reconcile.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.fact_reconcile.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.fact_reconcile.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.fact_reconcile.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.weekly_consolidation` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.weekly_consolidation.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.weekly_consolidation.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.weekly_consolidation.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.weekly_consolidation.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.weekly_consolidation.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.weekly_consolidation.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.weekly_consolidation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.weekly_consolidation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.weekly_consolidation.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.project_consolidation` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.project_consolidation.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.project_consolidation.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.project_consolidation.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.project_consolidation.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.project_consolidation.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.project_consolidation.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.project_consolidation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.project_consolidation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.project_consolidation.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.conversation_compression` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.conversation_compression.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.conversation_compression.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.conversation_compression.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.conversation_compression.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.conversation_compression.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.conversation_compression.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.conversation_compression.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.conversation_compression.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.conversation_compression.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.distillation` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.distillation.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.distillation.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.distillation.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.distillation.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.distillation.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.distillation.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.distillation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.distillation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.distillation.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.reconsolidation` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.reconsolidation.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.reconsolidation.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.reconsolidation.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.reconsolidation.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.reconsolidation.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.reconsolidation.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.reconsolidation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.reconsolidation.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.reconsolidation.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.asset_reconcile` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.asset_reconcile.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.asset_reconcile.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.asset_reconcile.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.asset_reconcile.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.asset_reconcile.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.asset_reconcile.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.asset_reconcile.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.asset_reconcile.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.asset_reconcile.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.meeting_summary` | `HelperModelRole \| None` | `null` | — |
-| `helper_models.meeting_summary.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.meeting_summary.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.meeting_summary.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.meeting_summary.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.meeting_summary.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.meeting_summary.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.meeting_summary.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.meeting_summary.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.meeting_summary.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 | `helper_models.default` | `HelperModelRole` | `{HelperModelRole}` | — |
-| `helper_models.default.model` | `str \| None` | `null` | Primary helper model identifier. |
+| `helper_models.default.model` | `str \| None` | `null` | Primary helper model identifier. Self roles (episode_summary, project/weekly consolidation, reconsolidation, distillation) use the Anima's own model unless this is set on the role. |
 | `helper_models.default.credential` | `str \| None` | `null` | Credential name for the primary model. |
 | `helper_models.default.fallbacks` | `list[HelperModelFallback]` | `[]` | Ordered explicit fallback models. |
 | `helper_models.default.fallbacks.model` | `str` | `"—"` | Fallback model identifier. |
 | `helper_models.default.fallbacks.credential` | `str \| None` | `null` | Credential name for the fallback model. |
-| `helper_models.default.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. |
+| `helper_models.default.allow_agent_sdk_fallback` | `bool` | `false` | Allow one-shot calls for this role to fall back to the Claude Agent SDK. On the Anima's own model it is allowed unless the role itself sets false. |
 | `helper_models.default.max_output_tokens` | `int \| None` | `null` | Maximum output tokens for one-shot calls made by this role. |
 
 ### `background_review`
@@ -282,6 +282,7 @@
 | `rag.embedding_document_prefix` | `str` | `"passage: "` | — |
 | `rag.embedding_max_seq_length` | `int` | `2048` | Cap on the embedding model's max sequence length (tokens). Long-context models like ruri-v3 default to 8192, which blows up GPU activation memory during bulk encode. 0 = use model default. |
 | `rag.use_gpu` | `bool` | `false` | — |
+| `rag.chroma_native_threads` | `int` | `4` | Upper limit on each of chroma's tokio and rayon thread pools, which otherwise take one thread per CPU in every process that opens a vector store. Takes effect when the process starts. 0 = chroma default. |
 | `rag.min_retrieval_score` | `float` | `0.3` | — |
 | `rag.skill_match_min_score` | `float` | `0.75` | — |
 | `rag.repair_enabled` | `bool` | `true` | — |
@@ -315,10 +316,12 @@
 | キー | 型 | 既定値 | 説明 |
 |---|---|---|---|
 | `gpu` | `GPUConfig` | `{GPUConfig}` | GPU 利用とデバイス選択の設定。 |
-| `gpu.embedding_device` | `Literal['auto', 'cuda', 'cpu']` | `"auto"` | — |
-| `gpu.reranker_device` | `Literal['auto', 'cuda', 'cpu']` | `"cpu"` | — |
+| `gpu.embedding_device` | `Literal['auto', 'cuda', 'mps', 'cpu']` | `"auto"` | — |
+| `gpu.reranker_device` | `Literal['auto', 'cuda', 'mps', 'cpu']` | `"cpu"` | — |
 | `gpu.embedding_batch_size` | `int` | `32` | — |
 | `gpu.embedding_bulk_yield_batches` | `int` | `5` | Maximum consecutive embedding batches bulk work may yield to waiting interactive work. |
+| `gpu.torch_num_threads` | `int` | `4` | torch intra-op CPU threads for embedding and reranking. 0 = torch default (one per core). |
+| `gpu.torch_num_interop_threads` | `int` | `1` | torch inter-op CPU threads for embedding and reranking. 0 = torch default (one per core). |
 
 ### `memory`
 
@@ -398,7 +401,7 @@
 | キー | 型 | 既定値 | 説明 |
 |---|---|---|---|
 | `image_gen` | `ImageGenConfig` | `{ImageGenConfig}` | 画像生成プロバイダーと既定パラメーター。 |
-| `image_gen.backend` | `Literal['api', 'diffusers', 'atlascloud']` | `"api"` | — |
+| `image_gen.backend` | `Literal['api', 'diffusers']` | `"api"` | — |
 | `image_gen.image_style` | `Literal['anime', 'realistic']` | `"realistic"` | — |
 | `image_gen.prefer_codex` | `bool` | `true` | codex CLIがあれば画像生成に最優先で使う |
 | `image_gen.style_reference` | `str \| None` | `null` | Path to organization-wide style reference image |
@@ -480,7 +483,20 @@
 | `server.media_proxy.rate_limit_requests` | `int` | `30` | — |
 | `server.media_proxy.rate_limit_window_s` | `int` | `60` | — |
 | `server.base_path` | `str` | `""` | Reverse proxy sub-path (e.g. "/app"); empty = root deploy |
-| `server.internal_api_auth` | `Literal['off', 'log', 'enforce']` | `"log"` | /api/internal/* caller verification |
+| `server.internal_api_auth` | `Literal['off', 'log', 'enforce']` | `"enforce"` | /api/internal/* caller verification |
+
+### `hub`
+
+| キー | 型 | 既定値 | 説明 |
+|---|---|---|---|
+| `hub` | `HubConfig` | `{HubConfig}` | 会社のタイムラインとハブの設定。 |
+| `hub.enabled` | `bool` | `false` | — |
+| `hub.timeline_enabled` | `bool` | `false` | — |
+| `hub.company` | `str` | `""` | — |
+| `hub.board` | `str` | `"hub"` | — |
+| `hub.extra_boards` | `list[str]` | `[]` | — |
+| `hub.public_hosts` | `list[str]` | `[]` | — |
+| `hub.max_posts_per_hour` | `int` | `20` | — |
 
 ### `llm_rate_guard`
 
@@ -515,6 +531,7 @@
 | `external_messaging.slack` | `ExternalMessagingChannelConfig` | `{ExternalMessagingChannelConfig}` | — |
 | `external_messaging.slack.enabled` | `bool` | `false` | — |
 | `external_messaging.slack.mode` | `str` | `"socket"` | "socket" \| "webhook" |
+| `external_messaging.slack.channel_discovery` | `bool` | `false` | run Slack channel auto-discovery (SlackChannelSync); Slack only |
 | `external_messaging.slack.anima_mapping` | `dict[str, str]` | `{}` | channel_id → anima_name ("" = ignore this channel) |
 | `external_messaging.slack.default_anima` | `str` | `""` | fallback anima for unmapped channels |
 | `external_messaging.slack.app_id_mapping` | `dict[str, str]` | `{}` | api_app_id → anima_name (per-Anima webhook routing) |
@@ -533,6 +550,7 @@
 | `external_messaging.chatwork` | `ExternalMessagingChannelConfig` | `{ExternalMessagingChannelConfig}` | — |
 | `external_messaging.chatwork.enabled` | `bool` | `false` | — |
 | `external_messaging.chatwork.mode` | `str` | `"socket"` | "socket" \| "webhook" |
+| `external_messaging.chatwork.channel_discovery` | `bool` | `false` | run Slack channel auto-discovery (SlackChannelSync); Slack only |
 | `external_messaging.chatwork.anima_mapping` | `dict[str, str]` | `{}` | channel_id → anima_name ("" = ignore this channel) |
 | `external_messaging.chatwork.default_anima` | `str` | `""` | fallback anima for unmapped channels |
 | `external_messaging.chatwork.app_id_mapping` | `dict[str, str]` | `{}` | api_app_id → anima_name (per-Anima webhook routing) |
@@ -551,6 +569,7 @@
 | `external_messaging.discord` | `ExternalMessagingChannelConfig` | `{ExternalMessagingChannelConfig}` | — |
 | `external_messaging.discord.enabled` | `bool` | `false` | — |
 | `external_messaging.discord.mode` | `str` | `"socket"` | "socket" \| "webhook" |
+| `external_messaging.discord.channel_discovery` | `bool` | `false` | run Slack channel auto-discovery (SlackChannelSync); Slack only |
 | `external_messaging.discord.anima_mapping` | `dict[str, str]` | `{}` | channel_id → anima_name ("" = ignore this channel) |
 | `external_messaging.discord.default_anima` | `str` | `""` | fallback anima for unmapped channels |
 | `external_messaging.discord.app_id_mapping` | `dict[str, str]` | `{}` | api_app_id → anima_name (per-Anima webhook routing) |
@@ -694,6 +713,8 @@
 | `voice.gemini.api_key_env` | `str` | `"GEMINI_API_KEY"` | — |
 | `voice.gemini.vault_key` | `str` | `"GEMINI_API_KEY"` | — |
 | `voice.gemini.chunk_seconds` | `float` | `1.0` | — |
+| `voice.silero` | `SileroConfig` | `{SileroConfig}` | — |
+| `voice.silero.base_url` | `str` | `"http://localhost:8000"` | — |
 
 ### `phone`
 

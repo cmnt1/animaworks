@@ -52,6 +52,9 @@ export function createStreamingController(ctx) {
 
   function setSendButtonIcon(sendBtn, mode) {
     sendBtn.innerHTML = SEND_BTN_ICONS[mode] || SEND_BTN_ICONS.send;
+    const labelKey = mode === "stop" ? "chat.stop_stream"
+      : mode === "interrupt" ? "chat.interrupt_send" : "chat.send";
+    sendBtn.setAttribute("aria-label", t(labelKey));
   }
 
   // ── Context Ring Indicator ──────────────────────────────
@@ -126,7 +129,6 @@ export function createStreamingController(ctx) {
     const streamCtx = name ? mgr.getStreamingContext(name) : null;
     const isChatStreaming = streamCtx && streamCtx.thread === tid;
     const pendingQueue = name ? mgr.getPendingQueue(name, tid) : [];
-    const isMeetingStreaming = state.meetingStreaming === true;
 
     if (!sendBtn) return;
 
@@ -166,7 +168,7 @@ export function createStreamingController(ctx) {
       const img = p.images?.length ? ` <span style="opacity:0.6">(+${p.images.length} images)</span>` : "";
       const files = p.files?.length ? ` <span style="opacity:0.6">(${t("chat.attach.file_count", { count: p.files.length })})</span>` : "";
       const fallback = p.files?.length ? t("chat.attach.files_only") : "(images only)";
-      return `<div class="pending-queue-item" data-idx="${i}"><span class="pending-queue-item-num">${i + 1}.</span><span class="pending-queue-item-text">${txt || fallback}${img}${files}</span><button class="pending-queue-item-del" data-idx="${i}" type="button">\u2715</button></div>`;
+      return `<div class="pending-queue-item" data-idx="${i}"><span class="pending-queue-item-num">${i + 1}.</span><span class="pending-queue-item-text">${txt || fallback}${img}${files}</span><button class="pending-queue-item-del" data-idx="${i}" type="button" aria-label="${escapeHtml(t("chat.queue_item_remove"))}">\u2715</button></div>`;
     }).join("");
     bar.style.display = "";
 
@@ -292,7 +294,6 @@ export function createStreamingController(ctx) {
     const hasImages = state.imageInputManager && state.imageInputManager.getImageCount() > 0;
     const hasFiles = state.imageInputManager && state.imageInputManager.getFileCount() > 0;
     if (state.imageInputManager?.isProcessingFiles()) return;
-    const meetingActive = ctx.controllers.meeting?.isActive?.();
     const name = state.selectedAnima;
     const tid = state.selectedThreadId;
     const streamCtx = name ? mgr.getStreamingContext(name) : null;
@@ -419,15 +420,6 @@ export function createStreamingController(ctx) {
   }
 
   async function sendChat(message, overrideImages = null) {
-    if (ctx.controllers.meeting?.isActive?.()) {
-      if (overrideImages?.files?.length || state.imageInputManager?.getFileCount()) {
-        state.imageInputManager?.setAttachmentError("chat.attach.meeting_unsupported");
-        return;
-      }
-      sendMeetingChat(message, overrideImages);
-      return;
-    }
-
     const name = overrideImages?.targetAnima || state.selectedAnima;
     const images = overrideImages?.images || state.imageInputManager?.getPendingImages() || [];
     const displayImages = overrideImages?.displayImages || state.imageInputManager?.getDisplayImages() || [];

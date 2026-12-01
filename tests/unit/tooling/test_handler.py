@@ -435,19 +435,30 @@ class TestHandleRouting:
     def test_post_channel_notifies_server_with_channel_target(
         self,
         handler_with_messenger: ToolHandler,
+        monkeypatch: pytest.MonkeyPatch,
+        anima_dir: Path,
     ):
         callback = MagicMock()
         handler_with_messenger.on_message_sent = callback
-        handler_with_messenger._channel_company_boundary_error = MagicMock(return_value=None)
-        handler_with_messenger._fire_board_slack_sync = MagicMock()
-        with patch("core.messaging.messenger.is_channel_member", return_value=True):
-            result = handler_with_messenger.handle(
-                "post_channel",
-                {"channel": "general", "text": "hello"},
-            )
+        shared_dir = anima_dir.parent.parent / "shared"
+        (shared_dir / "channels").mkdir(parents=True)
+        (shared_dir / "channels" / "general.jsonl").touch()
+        handler_with_messenger._messenger.shared_dir = shared_dir
+        monkeypatch.setattr(
+            "core.messaging.board_client.post_via_server",
+            lambda *_args, **_kwargs: {
+                "post": {"committed": True, "duplicate": False, "id": "post-1", "notified": [], "not_notified": {}}
+            },
+        )
+        result = handler_with_messenger.handle(
+            "post_channel",
+            {"channel": "general", "text": "hello"},
+        )
 
-        assert result == "Posted to #general"
-        callback.assert_called_once_with("test-anima", "#channel:general", "hello", message_id="")
+        from core.i18n import t
+
+        assert result == t("handler.channel_post_success", channel="general")
+        callback.assert_not_called()
 
     def test_send_message_on_message_sent_error_swallowed(
         self,
@@ -1667,7 +1678,10 @@ class TestMemoryWriteSecurity:
         )
         parsed = json.loads(result)
         assert parsed["error_type"] == "PermissionDenied"
-        assert "resolves outside your directory" in parsed["message"]
+        message = parsed["message"]
+        assert "resolves outside your directory" in message or "自分のディレクトリ外" in message
+        assert "`animaworks-tool board read`" in message
+        assert "`animaworks-tool board post`" in message
 
     def test_read_memory_file_normal_access_allowed(
         self,
@@ -2809,3 +2823,81 @@ class TestDelegateTaskDmConfig:
         from core.i18n import t
 
         assert t("handler.dm_sent") in result
+
+
+def _send_with_triggers(
+    handler: ToolHandler,
+    anima_dir: Path,
+    triggers: tuple[dict[str, str], ...],
+    args: dict[str, str],
+):
+    from core.execution.session.board_reply import run_triggers
+
+    _make_unassigned_anima(anima_dir.parent, "alice")
+    token = run_triggers.set(triggers)
+    try:
+        with patch("core.paths.get_animas_dir", return_value=anima_dir.parent):
+            return handler.handle("send_message", {"to": "alice", "content": "hello", "intent": "report", **args})
+    finally:
+        run_triggers.reset(token)
+
+
+def test_send_message_auto_reply_uses_last_message_from_recipient(
+    handler_with_messenger: ToolHandler,
+    anima_dir: Path,
+) -> None:
+    triggers = (
+        {"id": "msg-1", "from": "alice", "type": "message", "thread_id": "thread-1"},
+        {"id": "msg-2", "from": "alice", "type": "message", "thread_id": "thread-2"},
+    )
+
+    _send_with_triggers(handler_with_messenger, anima_dir, triggers, {})
+
+    kwargs = handler_with_messenger._messenger.send.call_args.kwargs
+    assert kwargs["reply_to"] == "msg-2"
+    assert kwargs["thread_id"] == "thread-2"
+    assert kwargs["meta"] == {"trigger_id": "msg-2"}
+
+
+def test_send_message_explicit_reply_and_thread_win(
+    handler_with_messenger: ToolHandler,
+    anima_dir: Path,
+) -> None:
+    triggers = ({"id": "msg-1", "from": "alice", "type": "message", "thread_id": "thread-1"},)
+
+    _send_with_triggers(
+        handler_with_messenger,
+        anima_dir,
+        triggers,
+        {"reply_to": "explicit-post", "thread_id": "explicit-thread"},
+    )
+
+    kwargs = handler_with_messenger._messenger.send.call_args.kwargs
+    assert kwargs["reply_to"] == "explicit-post"
+    assert kwargs["thread_id"] == "explicit-thread"
+    assert kwargs["meta"] == {"trigger_id": "msg-1"}
+
+
+def test_send_message_does_not_reply_to_board_mention(
+    handler_with_messenger: ToolHandler,
+    anima_dir: Path,
+) -> None:
+    triggers = ({"id": "mention-1", "from": "alice", "type": "board_mention", "board_post_id": "post-9"},)
+
+    _send_with_triggers(handler_with_messenger, anima_dir, triggers, {})
+
+    kwargs = handler_with_messenger._messenger.send.call_args.kwargs
+    assert kwargs["reply_to"] == ""
+    assert kwargs["meta"] == {"trigger_id": "mention-1"}
+
+
+def test_send_message_without_triggers_has_no_reply_metadata(
+    handler_with_messenger: ToolHandler,
+    anima_dir: Path,
+) -> None:
+    _send_with_triggers(handler_with_messenger, anima_dir, (), {})
+
+    kwargs = handler_with_messenger._messenger.send.call_args.kwargs
+    assert kwargs["reply_to"] == ""
+    assert kwargs["thread_id"] == ""
+    assert kwargs["meta"] is None

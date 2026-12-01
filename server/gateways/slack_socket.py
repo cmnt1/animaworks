@@ -22,7 +22,6 @@ from typing import Any
 from core.anima.workspace_files import IDENTITY_FILE
 from core.config.models import load_config
 from core.credentials import _lookup_shared_credentials, _lookup_vault_credential, get_credential
-from core.exceptions import ChannelAccessDeniedError, ChannelNotFoundError
 from core.messaging.messenger import Messenger
 from core.notification.slack_names import (
     cache_user_name,
@@ -326,6 +325,36 @@ async def _record_inbound_slack_mirror(
     )
 
 
+def _record_human_slack_delivery(
+    message: Any,
+    *,
+    anima_name: str,
+    text: str,
+    slack_user_id: str,
+) -> None:
+    """Record a delivered Slack message from a configured human alias."""
+    if message is None:
+        return
+    try:
+        from core.hub.timeline_human import record_human, resolve_person
+
+        person = resolve_person(
+            via="slack",
+            external_user_id=slack_user_id,
+            actor=get_cached_user_name(slack_user_id) or slack_user_id,
+        )
+        if person:
+            record_human(
+                person=person,
+                anima=anima_name,
+                text=text,
+                via="slack",
+                ref=str(getattr(message, "id", "") or "") or None,
+            )
+    except Exception:
+        logger.warning("Failed to record Slack human message on the timeline", exc_info=True)
+
+
 _THREAD_CTX_SUMMARY_LIMIT = 150
 
 
@@ -390,7 +419,14 @@ _board_dedup_ts: collections.OrderedDict[str, float] = collections.OrderedDict()
 _BOARD_DEDUP_TTL_SEC = 10
 
 
-def _route_to_board(channel_id: str, text: str, user_name: str, *, ts: str = "") -> None:
+def _route_to_board(
+    channel_id: str,
+    text: str,
+    user_name: str,
+    *,
+    ts: str = "",
+    external_kind: str = "user",
+) -> None:
     """Post a Slack message to the mapped AnimaWorks board (if any).
 
     Looks up the board_mapping from config.  If the channel has a
@@ -415,12 +451,17 @@ def _route_to_board(channel_id: str, text: str, user_name: str, *, ts: str = "")
         board_name = cfg.external_messaging.slack.board_mapping.get(channel_id)
         if not board_name:
             return
-        shared_dir = get_data_dir() / "shared"
-        messenger = Messenger(shared_dir, user_name or "slack")
-        messenger.post_channel(board_name, text, source="slack", from_name=user_name or "slack")
-    except (ChannelNotFoundError, ChannelAccessDeniedError) as exc:
-        # Mapped board is missing or closed: the message is dropped, so make it visible
-        logger.warning("Board routing dropped for channel %s -> #%s: %s", channel_id, board_name, exc)
+        from core.messaging.board import external_principal, post_to_board
+
+        result = post_to_board(
+            board_name,
+            text,
+            external_principal(user_name or "slack", external_kind="bot" if external_kind == "bot" else "user"),
+            request_id=f"slack:{ts}" if ts else None,
+            origin="slack",
+        )
+        if result.error:
+            logger.warning("Board routing dropped for channel %s -> #%s: %s", channel_id, board_name, result.error)
     except Exception:
         logger.debug("Board routing failed for channel %s", channel_id, exc_info=True)
 
@@ -704,7 +745,14 @@ class SlackSocketModeManager:
                     token_for_resolve = self._get_per_anima_credential("SLACK_BOT_TOKEN", anima_name) or ""
                     raw_text = event.get("text", "")
                     text = await asyncio.to_thread(resolve_slack_mentions, raw_text, token_for_resolve)
-                    _route_to_board(channel_id, text, bot_name, ts=ts)
+                    await asyncio.to_thread(
+                        _route_to_board,
+                        channel_id,
+                        text,
+                        bot_name,
+                        ts=ts,
+                        external_kind="bot",
+                    )
                 return
 
             if _is_duplicate_ts(ts, anima_name):
@@ -771,7 +819,14 @@ class SlackSocketModeManager:
             # This prevents N handlers from each posting the same message.
             if not is_dm and (bool(mention_intent) or is_default):
                 user_name = get_cached_user_name(sender) or sender
-                _route_to_board(channel_id, text, user_name, ts=ts)
+                await asyncio.to_thread(
+                    _route_to_board,
+                    channel_id,
+                    text,
+                    user_name,
+                    ts=ts,
+                    external_kind="bot" if event.get("bot_id") else "user",
+                )
 
             if should_deliver:
                 has_mention = bool(mention_intent)
@@ -786,7 +841,8 @@ class SlackSocketModeManager:
 
                 shared_dir = get_data_dir() / "shared"
                 messenger = Messenger(shared_dir, anima_name)
-                messenger.receive_external(
+                message = await asyncio.to_thread(
+                    messenger.receive_external,
                     content=annotated,
                     source="slack",
                     source_message_id=ts,
@@ -794,6 +850,12 @@ class SlackSocketModeManager:
                     external_channel_id=channel_id,
                     external_thread_ts=thread_ts,
                     intent=intent,
+                )
+                _record_human_slack_delivery(
+                    message,
+                    anima_name=anima_name,
+                    text=raw_text,
+                    slack_user_id=sender,
                 )
                 await _record_inbound_slack_mirror(
                     anima_name,
@@ -848,7 +910,8 @@ class SlackSocketModeManager:
 
             shared_dir = get_data_dir() / "shared"
             messenger = Messenger(shared_dir, anima_name)
-            messenger.receive_external(
+            message = await asyncio.to_thread(
+                messenger.receive_external,
                 content=text,
                 source="slack",
                 source_message_id=ts,
@@ -856,6 +919,12 @@ class SlackSocketModeManager:
                 external_channel_id=channel_id,
                 external_thread_ts=thread_ts,
                 intent="question",
+            )
+            _record_human_slack_delivery(
+                message,
+                anima_name=anima_name,
+                text=event.get("text", ""),
+                slack_user_id=sender,
             )
             await _record_inbound_slack_mirror(
                 anima_name,
@@ -963,7 +1032,14 @@ class SlackSocketModeManager:
 
             # Route to AnimaWorks board BEFORE adding inbox annotations
             user_name = get_cached_user_name(event.get("user", "")) or event.get("user", "")
-            _route_to_board(channel_id, text, user_name, ts=ts)
+            await asyncio.to_thread(
+                _route_to_board,
+                channel_id,
+                text,
+                user_name,
+                ts=ts,
+                external_kind="bot" if event.get("bot_id") else "user",
+            )
 
             shared_dir = get_data_dir() / "shared"
 
@@ -976,7 +1052,8 @@ class SlackSocketModeManager:
                 annotation = _build_slack_annotation(channel_id, True, channel_name=ch_name)
                 annotated = annotation + text
                 for target in plain_targets:
-                    Messenger(shared_dir, target).receive_external(
+                    message = await asyncio.to_thread(
+                        Messenger(shared_dir, target).receive_external,
                         content=annotated,
                         source="slack",
                         # Suffix keeps multi-target fanout out of the global
@@ -987,6 +1064,12 @@ class SlackSocketModeManager:
                         external_channel_id=channel_id,
                         external_thread_ts=thread_ts or ts,
                         intent="question",
+                    )
+                    _record_human_slack_delivery(
+                        message,
+                        anima_name=target,
+                        text=raw_text,
+                        slack_user_id=sender,
                     )
                     await _record_inbound_slack_mirror(
                         target,
@@ -1014,7 +1097,8 @@ class SlackSocketModeManager:
             intent = mention_intent or _detect_slack_intent(annotated, channel_id, bot_user_id) or "observe"
 
             messenger = Messenger(shared_dir, anima_name)
-            messenger.receive_external(
+            message = await asyncio.to_thread(
+                messenger.receive_external,
                 content=annotated,
                 source="slack",
                 source_message_id=ts,
@@ -1022,6 +1106,12 @@ class SlackSocketModeManager:
                 external_channel_id=channel_id,
                 external_thread_ts=thread_ts,
                 intent=intent,
+            )
+            _record_human_slack_delivery(
+                message,
+                anima_name=anima_name,
+                text=raw_text,
+                slack_user_id=sender,
             )
             await _record_inbound_slack_mirror(
                 anima_name,
@@ -1074,7 +1164,8 @@ class SlackSocketModeManager:
 
             shared_dir = get_data_dir() / "shared"
             messenger = Messenger(shared_dir, anima_name_resolved)
-            messenger.receive_external(
+            message = await asyncio.to_thread(
+                messenger.receive_external,
                 content=text,
                 source="slack",
                 source_message_id=ts,
@@ -1082,6 +1173,12 @@ class SlackSocketModeManager:
                 external_channel_id=channel_id,
                 external_thread_ts=thread_ts,
                 intent="question",
+            )
+            _record_human_slack_delivery(
+                message,
+                anima_name=anima_name_resolved,
+                text=event.get("text", ""),
+                slack_user_id=event.get("user", ""),
             )
             await _record_inbound_slack_mirror(
                 anima_name_resolved,

@@ -31,12 +31,13 @@ from starlette.responses import JSONResponse as StarletteJSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from core.anima.workspace_files import IDENTITY_FILE
-from core.auth.manager import find_user, load_auth, validate_session
+from core.auth.manager import find_user, load_auth, run_auth_call, validate_session
 from core.config import load_config
 from core.i18n import t
 from core.infra import startup_progress
 from core.platform.tasks import spawn
 from server.localhost import _is_safe_localhost_request
+from server.loop_watchdog import LoopLagWatchdog
 from server.routes import create_router
 from server.routes.setup import create_setup_router
 from server.stream_registry import StreamRegistry
@@ -67,8 +68,13 @@ _AUTH_WHITELIST_PREFIXES = (
     # Webhook receivers authenticate via per-platform HMAC signature
     # verification (Slack/Chatwork/Zoom), not session cookies.
     "/api/webhooks/",
+    "/hub/",
     "/health",
 )
+
+# Served without looking at auth state at all, so that a health probe never
+# depends on the disk. They expose nothing and are public in every auth mode.
+_HEALTH_PATHS = frozenset({"/api/system/health", "/health"})
 
 # Paths to exclude from request logging (noisy health checks, etc.)
 _NOISY_PATHS = frozenset(
@@ -78,6 +84,16 @@ _NOISY_PATHS = frozenset(
         "/ws",
     }
 )
+
+
+def _auth_unavailable_response() -> JSONResponse:
+    """Refuse a request whose auth state could not be read in time."""
+    logger.warning("Auth check timed out; refusing request")
+    return JSONResponse(
+        {"error": "Authentication temporarily unavailable"},
+        status_code=503,
+        headers={"Retry-After": "5"},
+    )
 
 
 def _get_app_version() -> str:
@@ -625,6 +641,46 @@ async def _startup_animas_background(app: FastAPI, *, suppress_errors: bool = Tr
             raise
 
 
+async def _sync_slack_channels_if_enabled(app: FastAPI) -> None:
+    """Run Slack channel discovery only when explicitly enabled in config.
+
+    Config is loaded on every call so a hot reload can enable or disable
+    discovery without restarting the server.
+    """
+    try:
+        discovery_enabled = load_config().external_messaging.slack.channel_discovery
+    except Exception:
+        logger.debug("Could not read Slack channel discovery setting; skipping sync", exc_info=True)
+        discovery_enabled = False
+
+    if not discovery_enabled:
+        app.state.slack_channel_sync = None
+        return
+
+    manager = getattr(app.state, "slack_socket_manager", None)
+    if manager is None:
+        app.state.slack_channel_sync = None
+        return
+
+    from server.gateways.slack_channel_sync import SlackChannelSync
+
+    sync = getattr(app.state, "slack_channel_sync", None)
+    if sync is None:
+        sync = SlackChannelSync()
+    await sync.sync(manager)
+    app.state.slack_channel_sync = sync
+
+
+async def _slack_channel_resync(app: FastAPI) -> None:
+    """Periodically sync Slack channels, honoring the current discovery setting."""
+    try:
+        await _sync_slack_channels_if_enabled(app)
+    except asyncio.CancelledError:
+        pass
+    except Exception:
+        logger.debug("Periodic Slack channel sync failed", exc_info=True)
+
+
 def _prepare_child_env_urls(app: FastAPI) -> None:
     from core.memory.rag.endpoints import RagEndpoints, child_env
 
@@ -902,7 +958,24 @@ def _enclave_usage_summary(anima_dir: Path, days: int) -> dict[str, object]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from core.lifecycle.system_status import clear_stale_running
     from core.tasks.board.tasks import ensure_task_store_schema
+    from server.board_hooks import register_board_post_hooks, unregister_board_post_hooks
+
+    hub_session_manager = getattr(app.state, "hub_mcp_session_manager", None)
+    hub_session_cm = hub_session_manager.run() if hub_session_manager is not None else None
+    if hub_session_cm is not None:
+        await hub_session_cm.__aenter__()
+
+    register_board_post_hooks(app)
+    # A prior server may have exited before recording cancellation. Reconcile
+    # persisted state before this server accepts consolidation requests.
+    try:
+        await asyncio.to_thread(clear_stale_running)
+    except Exception:
+        logger.exception("Failed to reconcile interrupted consolidation status on startup")
+    loop_watchdog = LoopLagWatchdog()
+    loop_watchdog.start()
 
     ensure_task_store_schema(Path(app.state.shared_dir) / "taskboard.sqlite3")
     app.state.activate_runtime = lambda: _activate_runtime_services(app)
@@ -946,8 +1019,24 @@ async def lifespan(app: FastAPI):
             name="conversation-feed-prewarm",
         )
 
+    app.state.hub_silence_stop = None
+    app.state.hub_silence_task = None
+    if delivery_config.hub.enabled:
+        from core.hub.silence import silence_alert_loop
+
+        hub_silence_stop = Event()
+        app.state.hub_silence_stop = hub_silence_stop
+        app.state.hub_silence_task = asyncio.create_task(
+            silence_alert_loop(Path(app.state.shared_dir), hub_silence_stop),
+            name="hub-silence-alerts",
+        )
+        logger.info("Hub silence alerts started")
+
     yield
+    if hub_session_cm is not None:
+        await hub_session_cm.__aexit__(None, None, None)
     # Shutdown
+    unregister_board_post_hooks()
     if feed_prewarm_task is not None and not feed_prewarm_task.done():
         feed_prewarm_task.cancel()
         try:
@@ -961,6 +1050,21 @@ async def lifespan(app: FastAPI):
     if delivery_task is not None:
         try:
             await delivery_task
+        except asyncio.CancelledError:
+            pass
+    silence_stop = getattr(app.state, "hub_silence_stop", None)
+    silence_task = getattr(app.state, "hub_silence_task", None)
+    if silence_stop is not None:
+        silence_stop.set()
+    if silence_task is not None:
+        try:
+            await asyncio.wait_for(silence_task, timeout=5.0)
+        except TimeoutError:
+            silence_task.cancel()
+            try:
+                await silence_task
+            except asyncio.CancelledError:
+                pass
         except asyncio.CancelledError:
             pass
     if app.state.setup_complete:
@@ -1011,6 +1115,7 @@ async def lifespan(app: FastAPI):
             logger.exception("Failed to remove operator token file")
         if hasattr(app.state, "msg_log_scheduler"):
             app.state.msg_log_scheduler.shutdown(wait=False)
+    loop_watchdog.stop()
     logger.info("Server stopped")
 
 
@@ -1113,7 +1218,6 @@ def create_app(
     app.state.worker_services_ready = False
     app.state.startup_preflight_runner = _startup_default_preflight_runner
 
-    # Meeting room manager
     from server.room_manager import RoomManager
 
     room_manager = RoomManager(shared_dir / "meetings")
@@ -1143,6 +1247,8 @@ def create_app(
         path = request.url.path
         if path.endswith((".js", ".css", ".html")) or path == "/" or path.startswith("/workspace"):
             response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        if path.startswith("/api/vault/"):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     def _base_prefixed(path: str) -> str:
@@ -1179,6 +1285,22 @@ def create_app(
                 return RedirectResponse(_base_prefixed("/setup/"))
             # Block all other API/dashboard routes
             if path.startswith("/api/"):
+                vault_write = path.startswith("/api/vault/") and (
+                    (request.method == "PUT" and path.startswith("/api/vault/shared/"))
+                    or (
+                        request.method == "POST"
+                        and (
+                            path in {"/api/vault/sync/apply", "/api/vault/migrate-config"}
+                            or path.endswith(("/delete", "/rollback", "/reissue-token"))
+                        )
+                    )
+                )
+                if vault_write:
+                    return JSONResponse(
+                        {"error": t("vault.write_setup")},
+                        status_code=403,
+                        headers={"Cache-Control": "no-store"},
+                    )
                 return JSONResponse(
                     {"error": "Setup not yet complete"},
                     status_code=503,
@@ -1204,13 +1326,21 @@ def create_app(
 
         # Skip during setup
         if not request.app.state.setup_complete:
+            request.state.auth_via = "setup"
+            return await call_next(request)
+        if path in _HEALTH_PATHS:
+            request.state.auth_via = "health"
             return await call_next(request)
 
-        # Load auth config
-        auth_config = load_auth()
+        # Load auth config off the loop; if the disk does not answer, fail closed
+        try:
+            auth_config = await run_auth_call(load_auth)
+        except TimeoutError:
+            return _auth_unavailable_response()
 
         # Skip if local_trust mode
         if auth_config.auth_mode == "local_trust":
+            request.state.auth_via = "local_trust"
             return await call_next(request)
 
         # Internal API caller verification: a valid internal token lets an
@@ -1222,10 +1352,12 @@ def create_app(
             and getattr(request.app.state, "internal_auth", None) is not None
             and request.app.state.internal_auth.verify(request.headers.get("X-AnimaWorks-Internal-Auth")) is not None
         ):
+            request.state.auth_via = "internal"
             return await call_next(request)
 
         # Localhost trust: skip auth for verified local connections
         if auth_config.trust_localhost and _is_safe_localhost_request(request):
+            request.state.auth_via = "localhost"
             # Set owner as authenticated user so /api/auth/me and other routes work
             if auth_config.owner:
                 request.state.user = auth_config.owner
@@ -1233,19 +1365,25 @@ def create_app(
 
         # Skip whitelisted paths
         if any(path.startswith(prefix) for prefix in _AUTH_WHITELIST_PREFIXES):
+            request.state.auth_via = "whitelist"
             return await call_next(request)
 
         # Public icon PNGs (GET/HEAD from asset route only)
         if request.method in ("GET", "HEAD") and _PUBLIC_ICON_ASSET_PATH.match(path):
+            request.state.auth_via = "public_asset"
             return await call_next(request)
 
         # Only protect /api/ and /ws paths
         if not path.startswith("/api/") and path != "/ws" and not path.startswith("/ws/"):
+            request.state.auth_via = "public_path"
             return await call_next(request)
 
         # Validate session token from cookie
         token = request.cookies.get("session_token")
-        session = validate_session(token) if token else None
+        try:
+            session = await run_auth_call(validate_session, token) if token else None
+        except TimeoutError:
+            return _auth_unavailable_response()
         if not session:
             return JSONResponse(
                 {"error": "Unauthorized"},
@@ -1260,6 +1398,7 @@ def create_app(
                 status_code=401,
             )
         request.state.user = user
+        request.state.auth_via = "session"
         return await call_next(request)
 
     # ── Startup readiness gate ─────────────────────────────
@@ -1302,6 +1441,13 @@ def create_app(
             status_code=503,
             headers=headers,
         )
+
+    @app.middleware("http")
+    async def vault_response_cache_control(request: Request, call_next):  # type: ignore[no-untyped-def]
+        response = await call_next(request)
+        if request.url.path.startswith("/api/vault/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.get("/startup-status", include_in_schema=False)
     async def _startup_status():
@@ -1446,6 +1592,12 @@ def create_app(
             if "demo" not in request.query_params and "mock" not in request.query_params:
                 return RedirectResponse(_base_prefixed("/workspace/?view=battle"))
             return HTMLResponse(_inject_html(battle_html), headers={"Cache-Control": "no-store"})
+
+    from core.hub.mcp_app import build_hub_mcp_app
+
+    hub_mcp_app, hub_session_manager = build_hub_mcp_app(lambda: app.state.shared_dir)
+    app.state.hub_mcp_session_manager = hub_session_manager
+    app.mount("/hub", hub_mcp_app, name="hub_mcp")
 
     if setup_static_dir.exists():
         app.mount(

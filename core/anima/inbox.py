@@ -67,6 +67,7 @@ _RE_THREAD_CTX = re.compile(
     r"(\[Thread context[^\]]*\].*?\[/Thread context\]\s*)",
     re.DOTALL,
 )
+_BOARD_REPLY_CHANNEL_RE = re.compile(r"^\[board_reply:channel=([^,\]\s]+),from=")
 _THREAD_CTX_BUDGET = 300
 _MSG_BODY_BUDGET = 2000
 _MAX_INBOX_RETRIES = 3
@@ -79,6 +80,111 @@ _RETRYABLE_EMPTY_ERROR_MARKERS = (
     "max retries reached",
     "retry_count",
 )
+
+
+def _board_mention_channel(item: InboxItem) -> str:
+    """Return the Board channel that triggered one inbox message."""
+    msg = item.msg
+    if msg.type != "board_mention":
+        return ""
+    meta_channel = msg.meta.get("board_channel") if isinstance(msg.meta, dict) else None
+    if isinstance(meta_channel, str) and meta_channel:
+        return meta_channel
+    match = _BOARD_REPLY_CHANNEL_RE.match(msg.content or "")
+    return match.group(1) if match is not None else ""
+
+
+def _board_mention_suppression_channels(items: list[InboxItem]) -> frozenset[str]:
+    """Collect only the channels whose mention replies must stay suppressed."""
+    return frozenset(channel for item in items if (channel := _board_mention_channel(item)))
+
+
+def _record_board_mention_picks(shared_dir: Any, anima_name: str, items: list[InboxItem]) -> None:
+    """Mark board mentions processed in this batch as individually read."""
+    if shared_dir is None:
+        return
+    from core.messaging.board_reads import add_picked
+
+    reader = f"anima:{anima_name}"
+    for item in items:
+        msg = item.msg
+        if msg.type != "board_mention" or not isinstance(msg.meta, dict):
+            continue
+        channel = msg.meta.get("board_channel")
+        post_id = msg.meta.get("board_post_id")
+        if not (isinstance(channel, str) and channel and isinstance(post_id, str) and post_id):
+            continue
+        try:
+            add_picked(Path(shared_dir), channel, reader, post_id)
+        except Exception as exc:
+            logger.warning(
+                "[%s] Failed to record Board mention read position for #%s: %s",
+                anima_name,
+                channel,
+                exc,
+                exc_info=True,
+            )
+
+
+def _record_inbox_answers(items: list[InboxItem], anima_name: str, text: str) -> None:
+    """Link this inbox reply to every recorded human message it answers."""
+    if not text.strip():
+        return
+    try:
+        from core.hub.timeline_human import find_human_item, record_answered
+
+        answered: set[str] = set()
+        for item in items:
+            msg = item.msg
+            meta = msg.meta if isinstance(msg.meta, dict) else {}
+            board_post_id = meta.get("board_post_id")
+            if getattr(msg, "source", "anima") == "anima" and not board_post_id:
+                # Anima-to-anima messages never have a human item; skip the
+                # timeline scan for the bulk of inbox traffic.
+                continue
+            refs = [msg.id]
+            if board_post_id:
+                refs.append(str(board_post_id))
+            for ref in refs:
+                human = find_human_item(str(ref) if ref else None)
+                human_id = str(human.get("id") or "") if human else ""
+                if not human or not human_id or human_id in answered:
+                    continue
+                answered.add(human_id)
+                record_answered(
+                    anima=anima_name,
+                    person=str(human.get("from") or ""),
+                    text=text,
+                    via=human.get("via"),
+                    about=human_id,
+                )
+    except Exception:
+        logger.warning(
+            "[%s] Failed to record inbox answers on the timeline",
+            anima_name,
+            exc_info=True,
+        )
+
+
+def _run_trigger_entries(items: list[InboxItem]) -> tuple[dict[str, str], ...]:
+    """Describe the inbox messages that triggered this run.
+
+    The entries are exported to tool subprocesses so Board posts and DMs can
+    record which message they answer without asking the Anima to do anything.
+    """
+    triggers: list[dict[str, str]] = []
+    for item in items:
+        msg = item.msg
+        trigger = {"id": msg.id, "from": msg.from_person, "type": msg.type}
+        if msg.thread_id:
+            trigger["thread_id"] = msg.thread_id
+        meta = msg.meta if isinstance(msg.meta, dict) else {}
+        for key in ("board_channel", "board_post_id"):
+            value = meta.get(key)
+            if isinstance(value, str) and value:
+                trigger[key] = value
+        triggers.append(trigger)
+    return tuple(triggers)
 
 
 async def _append_episode_off_loop(memory: Any, episode: str, *, origin: str) -> None:
@@ -322,6 +428,7 @@ async def _handle_delegation_dms(anima_mixin: Any, delegation_items: list[InboxI
             channel="inbox",
             meta={
                 "from_type": msg.source,
+                "message_id": msg.id,
                 "delegation_state": state,
                 "task_id": task_id,
                 "trigger": "inbox:delegation",
@@ -421,6 +528,11 @@ class InboxMixin:
                     live_session_started_at = getattr(inbox_start_activity, "ts", started_at.isoformat())
 
                     inbox_result = await self._process_inbox_messages(track_retries=budget_result is None)
+                    _record_board_mention_picks(
+                        getattr(self, "shared_dir", None),
+                        self.name,
+                        inbox_result.inbox_items,
+                    )
 
                     if inbox_result.unread_count == 0:
                         if inbox_result.inbox_items:
@@ -460,9 +572,14 @@ class InboxMixin:
                         messages=messages_text,
                     )
 
-                    # Suppress board fanout when replying to board_mention
-                    has_board_mention = any(item.msg.type == "board_mention" for item in inbox_result.inbox_items)
-                    from core.tooling.handler import active_session_type, suppress_board_fanout
+                    # Suppress only the channels that triggered board_mention replies
+                    suppression_channels = _board_mention_suppression_channels(inbox_result.inbox_items)
+                    run_trigger_entries = _run_trigger_entries(inbox_result.inbox_items)
+                    from core.tooling.handler import (
+                        active_session_type,
+                        run_triggers,
+                        suppress_board_fanout_channels,
+                    )
 
                     agent_session_acquired = False
                     agent_session_lock = None
@@ -478,7 +595,10 @@ class InboxMixin:
                         await agent_session_context.__aenter__()
                         agent_session_acquired = True
                     agent.set_interrupt_event(self._get_interrupt_event("_inbox"))
-                    _fanout_token = suppress_board_fanout.set(True) if has_board_mention else None
+                    _fanout_token = (
+                        suppress_board_fanout_channels.set(suppression_channels) if suppression_channels else None
+                    )
+                    _run_triggers_token = run_triggers.set(run_trigger_entries)
                     _session_token = agent._tool_handler.set_active_session_type("inbox")
                     agent._tool_handler._trigger = trigger
 
@@ -657,7 +777,8 @@ class InboxMixin:
                             agent.update_model_config(original_config)
                         await asyncio.to_thread(journal.close)
                         if _fanout_token is not None:
-                            suppress_board_fanout.reset(_fanout_token)
+                            suppress_board_fanout_channels.reset(_fanout_token)
+                        run_triggers.reset(_run_triggers_token)
                         active_session_type.reset(_session_token)
                         if agent_session_acquired:
                             if isinstance(agent_session_lock, asyncio.Lock):
@@ -683,6 +804,7 @@ class InboxMixin:
                                 "thread_id": _INBOX_THREAD_ID,
                             },
                         )
+                        _record_inbox_answers(inbox_result.inbox_items, self.name, accumulated_text)
 
                     # ── Slack auto-response: post LLM reply back to Slack ──
                     if not cycle_failed and accumulated_text.strip() and _is_auto_response_enabled():
@@ -1110,6 +1232,12 @@ class InboxMixin:
             _recv_meta["trigger"] = f"inbox:{_m.from_person}"
             _recv_meta["session_type"] = "inbox"
             _recv_meta["thread_id"] = _INBOX_THREAD_ID
+            _recv_meta["message_id"] = _m.id
+            if _m.type == "board_mention" and isinstance(_m.meta, dict):
+                for _key in ("board_channel", "board_post_id"):
+                    _value = _m.meta.get(_key)
+                    if isinstance(_value, str) and _value:
+                        _recv_meta[_key] = _value
             await self._activity.alog(
                 "message_received",
                 content=_m.content,

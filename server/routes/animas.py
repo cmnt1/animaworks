@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +55,35 @@ def _read_appearance(anima_dir: Path) -> dict | None:
         return None
 
 
+_IMAGE_COLOR_RE = re.compile(
+    r"(?:\u30a4\u30e1\u30fc\u30b8\u30ab\u30e9\u30fc|image[_ ]?color)",
+    re.IGNORECASE,
+)
+_HEX_COLOR_RE = re.compile(r"#([0-9A-Fa-f]{6})")
+
+
+def _read_image_color(anima_dir: Path) -> str | None:
+    """Read the anima's image colour from IDENTITY.md, if declared.
+
+    Accepts markdown list entries, table rows and plain ``image_color:``
+    lines. Only explicit image-colour labels are matched; a bare "カラー"
+    is not treated as a colour declaration.
+    """
+    path = anima_dir / IDENTITY_FILE
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    for line in text.splitlines():
+        marker = _IMAGE_COLOR_RE.search(line)
+        if marker is None:
+            continue
+        color = _HEX_COLOR_RE.search(line, marker.end())
+        if color:
+            return color.group(0)
+    return None
+
+
 def _read_busy_sidecar(name: str) -> dict | None:
     """Read the IPC-independent busy marker written by the child process.
 
@@ -81,7 +111,7 @@ def create_animas_router() -> APIRouter:
     router = APIRouter()
 
     @router.get("/animas")
-    async def list_animas(request: Request):
+    def list_animas(request: Request):
         supervisor = request.app.state.supervisor
         animas_dir = request.app.state.animas_dir
         anima_names = request.app.state.anima_names
@@ -162,6 +192,7 @@ def create_animas_router() -> APIRouter:
                 "last_busy_since": proc_status.get("last_busy_since"),
                 "busy": _read_busy_sidecar(name),
                 "appearance": appearance,
+                "image_color": _read_image_color(anima_dir),
                 "supervisor": anima_supervisor,
                 "speciality": anima_speciality,
                 "role": role,
@@ -190,7 +221,7 @@ def create_animas_router() -> APIRouter:
             raise HTTPException(status_code=404, detail=f"Anima not found: {name}")
 
         # Get process status
-        proc_status = supervisor.get_process_status(name)
+        proc_status = await asyncio.to_thread(supervisor.get_process_status, name)
 
         # Read memory files from disk — parallelised via thread pool
         from core.memory.manager import MemoryManager
@@ -219,7 +250,7 @@ def create_animas_router() -> APIRouter:
         }
 
     @router.get("/animas/{name}/summary")
-    async def get_anima_summary(name: str, request: Request):
+    def get_anima_summary(name: str, request: Request):
         """Return only the small set of Anima fields needed by chat selection."""
         _validate_anima_name(name)
         if not name or name in {".", ".."}:
@@ -692,7 +723,7 @@ def create_animas_router() -> APIRouter:
     @router.post("/animas/{name}/rename")
     async def rename_anima(name: str, request: Request):
         """Rename an Anima on root so the CLI never moves owned settings itself."""
-        from core.anima.admin import cleanup_rag_collections, rename_dm_logs
+        from core.anima.admin import cleanup_rag_collections
         from core.anima.factory import validate_anima_name
         from core.config.anima_registry import rename_anima_in_config
         from core.paths import get_data_dir
@@ -743,7 +774,6 @@ def create_animas_router() -> APIRouter:
             for stale in (run_dir / "sockets" / f"{name}.sock", run_dir / "animas" / f"{name}.pid"):
                 stale.unlink(missing_ok=True)
 
-            dm_count = await asyncio.to_thread(rename_dm_logs, data_dir / "shared", name, new_name)
             repair_error = ""
             try:
                 repair_queued = await asyncio.to_thread(cleanup_rag_collections, new_dir, name, source="server")
@@ -804,12 +834,11 @@ def create_animas_router() -> APIRouter:
                 logger.warning("Anima %s renamed but could not be restarted", new_name, exc_info=True)
 
         logger.info(
-            "Anima renamed via root API: %s -> %s (supervisors=%d status=%d dm_logs=%d repair_queued=%s)",
+            "Anima renamed via root API: %s -> %s (supervisors=%d status=%d repair_queued=%s)",
             name,
             new_name,
             supervisor_references,
             status_updated,
-            dm_count,
             repair_queued,
         )
         return {
@@ -818,7 +847,6 @@ def create_animas_router() -> APIRouter:
             "new_name": new_name,
             "supervisor_references_updated": supervisor_references,
             "status_files_updated": status_updated,
-            "dm_logs_renamed": dm_count,
             "repair_queued": repair_queued,
             "repair_error": repair_error,
             "start_error": start_error,
@@ -1157,7 +1185,7 @@ def create_animas_router() -> APIRouter:
     # ── Org Chart ─────────────────────────────────────────
 
     @router.get("/org/chart")
-    async def get_org_chart(
+    def get_org_chart(
         request: Request,
         include_disabled: bool = False,
         format: str = "json",

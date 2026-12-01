@@ -1,5 +1,5 @@
 <!-- 自動生成ファイル・編集禁止。再生成: uv run python scripts/gen_reference.py api -->
-<!-- generator: gen_reference/1  kind: api  source-sha256: 406ffe3412650341cf3037c42b48d92c0531afcd1e2df99f7427403019e8293e -->
+<!-- generator: gen_reference/1  kind: api  source-sha256: be3b2e3ac721cebdc1d62593707d379cbc0200c4c4baec9c80c43c09ba0a706e -->
 
 # API リファレンス
 
@@ -99,9 +99,14 @@ FastAPI の OpenAPI 定義、WebSocket、`server/app.py` の直書きルート�
 | GET | `/api/channels` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | List all shared channels with metadata including ACL info. | `server/routes/channels.py:list_channels` |
 | GET | `/api/channels/{name}` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Get messages from a specific channel. | `server/routes/channels.py:get_channel_messages` |
 | POST | `/api/channels/{name}` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Post a message to a channel (human-originated). | `server/routes/channels.py:post_to_channel` |
+| GET | `/api/channels/{name}/info` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Return the informational panel for one Board channel. | `server/routes/channels.py:get_channel_info` |
 | GET | `/api/channels/{name}/mentions/{anima}` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Get messages mentioning a specific anima in a channel. | `server/routes/channels.py:get_channel_mentions` |
+| POST | `/api/channels/{name}/read` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Advance the requesting human's stored read position in one channel. | `server/routes/channels.py:mark_channel_read` |
+| GET | `/api/channels/{name}/reads` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Return the stored read positions for one Board channel. | `server/routes/channels.py:get_channel_reads` |
+| PUT | `/api/channels/{name}/settings` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Update a Board's description, visibility, and members (owner/admin only). | `server/routes/channels.py:update_channel_settings` |
 | GET | `/api/dm` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | List all DM conversation pairs with metadata. | `server/routes/channels.py:list_dm_pairs` |
 | GET | `/api/dm/{pair}` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Get DM history for a specific pair. | `server/routes/channels.py:get_dm_history` |
+| GET | `/api/flows` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Return Board/DM calls and their summary for the flow view. | `server/routes/channels.py:list_flows` |
 
 ## `server/routes/chat.py`
 
@@ -137,6 +142,12 @@ FastAPI の OpenAPI 定義、WebSocket、`server/app.py` の直書きルート�
 
 | GET | `/api/external-tasks` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Get external tasks for the widget from the snapshot store. | `server/routes/external_tasks.py:get_external_tasks` |
 
+## `server/routes/hub.py`
+
+| GET | `/api/hub/info` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/hub.py:hub_info` |
+| GET | `/api/hub/members` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/hub.py:list_hub_members` |
+| GET | `/api/hub/members/{member_id}/avatar` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/hub.py:hub_member_avatar` |
+
 ## `server/routes/internal.py`
 
 | POST | `/api/internal/anima/create` | 内部 | Create an anima outside sandbox EROFS constraints. | `server/routes/internal.py:internal_anima_create` |
@@ -154,7 +165,7 @@ FastAPI の OpenAPI 定義、WebSocket、`server/app.py` の直書きルート�
 | POST | `/api/internal/notification-mapping` | 内部 | — | `server/routes/internal.py:internal_notification_mapping` |
 | POST | `/api/internal/notify-web` | 内部 | Push a call_human notification into connected Web UI clients. | `server/routes/internal.py:internal_notify_web` |
 | POST | `/api/internal/phone/alert` | 内部 | Start an urgent phone alert for the configured Anima. | `server/routes/internal.py:internal_phone_alert` |
-| POST | `/api/internal/post-channel` | 内部 | Append a channel post outside sandbox EROFS constraints. | `server/routes/internal.py:internal_post_channel` |
+| POST | `/api/internal/post-channel` | 内部 | Post to a shared channel through the centralized Board writer. | `server/routes/internal.py:internal_post_channel` |
 | POST | `/api/internal/rerank` | 内部 | Centralized cross-encoder reranking for child processes. | `server/routes/internal.py:internal_rerank` |
 | POST | `/api/internal/send-message` | 内部 | Persist a DM outside sandbox EROFS constraints. | `server/routes/internal.py:internal_send_message` |
 | POST | `/api/internal/settings/anima-icon-template` | 内部 | Persist icon-template defaults on behalf of an authenticated worker. | `server/routes/internal.py:internal_persist_anima_icon_template` |
@@ -302,6 +313,13 @@ FastAPI の OpenAPI 定義、WebSocket、`server/app.py` の直書きルート�
 | GET | `/api/task-board/summary` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Return TaskBoard summary counts for dashboard use. | `server/routes/taskboard.py:get_task_board_summary` |
 | POST | `/api/task-board/{anima_name}/{task_id}/cancel` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Explicitly cancel a task, overriding any outstanding lease (human operation). | `server/routes/taskboard.py:cancel_task` |
 
+## `server/routes/timeline.py`
+
+| GET | `/api/internal/timeline` | 内部 | Return the caller company's timeline for the Anima CLI. | `server/routes/timeline.py:internal_timeline` |
+| POST | `/api/internal/timeline/add` | 内部 | Append a timeline item on behalf of the verified caller. | `server/routes/timeline.py:internal_timeline_add` |
+| GET | `/api/timeline` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Return the company timeline newest first, with the caller's read flags. | `server/routes/timeline.py:get_timeline` |
+| POST | `/api/timeline/read` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Advance the requesting human's read position in the timeline. | `server/routes/timeline.py:mark_timeline_read` |
+
 ## `server/routes/usage_routes.py`
 
 | GET | `/api/usage` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Return combined Claude + OpenAI + nanoGPT usage data + governor status. | `server/routes/usage_routes.py:get_usage` |
@@ -318,6 +336,18 @@ FastAPI の OpenAPI 定義、WebSocket、`server/app.py` の直書きルート�
 | POST | `/api/users` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Add a new user (owner only). | `server/routes/users.py:add_user` |
 | PUT | `/api/users/me/password` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Change (or initially set) the current user's password. | `server/routes/users.py:change_password` |
 | DELETE | `/api/users/{username}` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | Delete a user (owner only, cannot delete self). | `server/routes/users.py:delete_user` |
+
+## `server/routes/vault_routes.py`
+
+| POST | `/api/vault/check` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_check` |
+| POST | `/api/vault/hub-members/{member_id}/reissue-token` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_reissue_hub_token` |
+| POST | `/api/vault/migrate-config` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_migrate_config` |
+| GET | `/api/vault/overview` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_overview` |
+| PUT | `/api/vault/shared/{key}` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_set_shared` |
+| POST | `/api/vault/shared/{key}/delete` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_delete_shared` |
+| POST | `/api/vault/shared/{key}/rollback` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_rollback_shared` |
+| POST | `/api/vault/sync/apply` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_sync_apply` |
+| POST | `/api/vault/sync/plan` | セッション必須（local_trust モード、または localhost 信頼が有効なら省略可） | — | `server/routes/vault_routes.py:vault_sync_plan` |
 
 ## `server/routes/voice.py`
 
