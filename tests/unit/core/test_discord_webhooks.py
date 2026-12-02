@@ -14,12 +14,12 @@ from unittest.mock import ANY, patch
 
 import pytest
 
+from core.channels.discord import DiscordAPIError
 from core.messaging.discord_webhooks import (
     DISCORD_MESSAGE_LIMIT,
     DiscordWebhookManager,
     _split_message,
 )
-from core.channels.discord import DiscordAPIError
 
 # ── _split_message ───────────────────────────────────────
 
@@ -101,6 +101,16 @@ class TestDiscordWebhookManager:
 
         mgr2 = DiscordWebhookManager()
         assert mgr2._webhooks.get("ch1") == {"id": "wh1", "token": "tok1"}
+
+    def test_managed_webhook_uses_channel_and_sees_cross_process_provisioning(self, mgr: DiscordWebhookManager):
+        provisioner = DiscordWebhookManager()
+        provisioner._webhooks["channel"] = {"id": "123", "token": "test-webhook-token"}
+        provisioner._persist()
+
+        assert mgr.is_managed_webhook("channel", "123")
+        assert provisioner.is_managed_webhook("channel", "123")
+        assert not mgr.is_managed_webhook("other-channel", "123")
+        assert not mgr.is_managed_webhook("channel", "456")
 
     def test_persistence_thread_map_prunes_expired(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr("core.messaging.discord_webhooks.get_data_dir", lambda: tmp_path)

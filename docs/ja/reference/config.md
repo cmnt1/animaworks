@@ -1,5 +1,5 @@
 <!-- 自動生成ファイル・編集禁止。再生成: uv run python scripts/gen_reference.py config -->
-<!-- generator: gen_reference/1  kind: config  source-sha256: eb5b8d174ef4513f315f4ae5feeb9a74f5435a3b707ae00b4de7afa21908d3f2 -->
+<!-- generator: gen_reference/1  kind: config  source-sha256: 36cae876209bae74dd044e341c57abde7e9f9c3988213325c99af879107ca959 -->
 
 # 設定リファレンス
 
@@ -546,6 +546,8 @@
 | `external_messaging.slack.system_agents.kind` | `str` | `"system_agent"` | — |
 | `external_messaging.slack.system_agents.board_from` | `str` | `""` | — |
 | `external_messaging.slack.system_agents.route_to_animas` | `bool` | `false` | — |
+| `external_messaging.slack.suppress_channel_fallback_for` | `list[str]` | `[]` | Discord only |
+| `external_messaging.slack.require_own_message_for_reply_fallback` | `list[str]` | `[]` | Discord only |
 | `external_messaging.slack.default_channel_company` | `str` | `""` | company for auto-created boards (empty = no attribution) |
 | `external_messaging.chatwork` | `ExternalMessagingChannelConfig` | `{ExternalMessagingChannelConfig}` | — |
 | `external_messaging.chatwork.enabled` | `bool` | `false` | — |
@@ -565,6 +567,8 @@
 | `external_messaging.chatwork.system_agents.kind` | `str` | `"system_agent"` | — |
 | `external_messaging.chatwork.system_agents.board_from` | `str` | `""` | — |
 | `external_messaging.chatwork.system_agents.route_to_animas` | `bool` | `false` | — |
+| `external_messaging.chatwork.suppress_channel_fallback_for` | `list[str]` | `[]` | Discord only |
+| `external_messaging.chatwork.require_own_message_for_reply_fallback` | `list[str]` | `[]` | Discord only |
 | `external_messaging.chatwork.default_channel_company` | `str` | `""` | company for auto-created boards (empty = no attribution) |
 | `external_messaging.discord` | `ExternalMessagingChannelConfig` | `{ExternalMessagingChannelConfig}` | — |
 | `external_messaging.discord.enabled` | `bool` | `false` | — |
@@ -584,6 +588,8 @@
 | `external_messaging.discord.system_agents.kind` | `str` | `"system_agent"` | — |
 | `external_messaging.discord.system_agents.board_from` | `str` | `""` | — |
 | `external_messaging.discord.system_agents.route_to_animas` | `bool` | `false` | — |
+| `external_messaging.discord.suppress_channel_fallback_for` | `list[str]` | `[]` | Discord only |
+| `external_messaging.discord.require_own_message_for_reply_fallback` | `list[str]` | `[]` | Discord only |
 | `external_messaging.discord.default_channel_company` | `str` | `""` | company for auto-created boards (empty = no attribution) |
 | `external_messaging.zoom` | `ZoomRTMSConfig` | `{ZoomRTMSConfig}` | — |
 | `external_messaging.zoom.enabled` | `bool` | `false` | — |
