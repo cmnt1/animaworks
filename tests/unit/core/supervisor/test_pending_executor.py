@@ -164,6 +164,46 @@ class TestTaskExecLaneIsolation:
         chat_agent.set_interrupt_event.assert_not_called()
 
     @pytest.mark.asyncio
+    async def test_llm_task_with_long_task_id_persists_state_under_safe_thread_id(self, tmp_path):
+        """A task id over 36 chars must not reach the state writer verbatim (STATE_WRITE_ERROR)."""
+        from core.platform.state_writer import LocalStateWriter
+
+        task_id = "prop07-independent-evidence-review-20261022"
+        with pytest.raises(ValueError, match="invalid thread_id"):
+            LocalStateWriter._thread_id(task_id)
+
+        executor = _make_lane_executor(tmp_path)
+        background_agent = executor._anima.background_agent
+        writer = LocalStateWriter(executor._anima_dir)
+
+        async def _stream_success(*args, **kwargs):
+            await writer.save_conversation(kwargs["thread_id"], {"turns": []})
+            yield {
+                "type": "cycle_done",
+                "cycle_result": {"summary": "long id result", "action": "complete"},
+            }
+
+        background_agent.run_cycle_streaming = MagicMock(side_effect=_stream_success)
+        background_agent.reset_reply_tracking = MagicMock()
+        background_agent.reset_read_paths = MagicMock()
+        background_agent.set_interrupt_event = MagicMock()
+        background_agent.set_task_cwd = MagicMock()
+
+        with (
+            patch("core.paths.load_prompt", return_value="test prompt"),
+            patch("core.activity.logger.ActivityLogger") as mock_activity,
+        ):
+            mock_activity.return_value.alog = AsyncMock()
+            result = await executor._run_llm_task({"task_id": task_id, "description": "Long id task"})
+
+        assert result == "long id result"
+        thread_id = background_agent.run_cycle_streaming.call_args.kwargs["thread_id"]
+        assert thread_id != task_id
+        assert LocalStateWriter._thread_id(thread_id) == thread_id
+        assert (executor._anima_dir / "state" / "conversations" / f"{thread_id}.json").is_file()
+        assert mock_activity.return_value.alog.call_args_list[0].kwargs["meta"]["task_id"] == task_id
+
+    @pytest.mark.asyncio
     async def test_command_task_uses_background_lane_manager(self, tmp_path):
         executor = _make_lane_executor(tmp_path)
         chat_manager = MagicMock()
