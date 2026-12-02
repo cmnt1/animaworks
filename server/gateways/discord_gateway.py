@@ -34,6 +34,9 @@ from server.gateways import discord_debate_threads as debate_threads
 logger = logging.getLogger("animaworks.discord_gateway")
 
 _BROADCAST_ONLY_BOARDS = {"ops"}
+_DISCORD_THREAD_CREATED_TYPE = 18
+_DISCORD_REPLY_TYPE = 19
+_DISCORD_THREAD_STARTER_TYPE = 21
 _JA_NAME_CHARS_RE = re.compile(r"[ぁ-んァ-ン一-龯々ー]")
 _JA_NAME_SUFFIXES = (
     "さん",
@@ -437,15 +440,44 @@ def _build_discord_annotation(
 _THREAD_CTX_SUMMARY_LIMIT = 150
 
 
+def _explicit_user_mentions(message: Any) -> set[str]:
+    # The mentions list can include an automatic reply ping. A direct
+    # address also has the corresponding user token in the message body.
+    content = message.content or ""
+    return {str(user.id) for user in message.mentions if f"<@{user.id}>" in content or f"<@!{user.id}>" in content}
+
+
+def _message_type(message: Any) -> int | None:
+    kind = getattr(message, "type", None)
+    return getattr(kind, "value", kind)
+
+
+def _is_external_native_reply(message: Any, excluded_users: set[str], channel_id: int) -> bool:
+    return (
+        _message_type(message) == _DISCORD_REPLY_TYPE
+        and message.webhook_id is None
+        and str(message.author.id) in excluded_users
+        and getattr(message.reference, "channel_id", None) == channel_id
+        and getattr(message.reference, "message_id", None) is not None
+    )
+
+
+async def _resolve_reference(channel: Any, reference: Any) -> Any:
+    parent = getattr(reference, "resolved", None)
+    if getattr(parent, "id", None) == reference.message_id and hasattr(parent, "author"):
+        return parent
+    return await channel.fetch_message(reference.message_id)
+
+
 async def _fetch_reply_context(
     channel: Any,
     reference: Any,
-) -> tuple[str, str]:
-    """Fetch reply context and the referenced webhook author, if any."""
+) -> tuple[str, str, Any | None]:
+    """Return reply context, the webhook author, and the referenced message."""
     if reference.message_id is None:
-        return "", ""
+        return "", "", None
     try:
-        parent = await channel.fetch_message(reference.message_id)
+        parent = await _resolve_reference(channel, reference)
         parent_user = parent.author.display_name or str(parent.author)
         parent_text = (parent.content or "").replace("\n", " ")[:_THREAD_CTX_SUMMARY_LIMIT]
         parent_text = clean_discord_markup(parent_text)
@@ -456,10 +488,10 @@ async def _fetch_reply_context(
             "",
         ]
         webhook_author = parent_user if getattr(parent, "webhook_id", None) else ""
-        return "\n".join(lines), webhook_author
+        return "\n".join(lines), webhook_author, parent
     except Exception:
         logger.warning("Failed to fetch Discord thread context", exc_info=True)
-        return "", ""
+        return "", "", None
 
 
 async def _fetch_thread_context(
@@ -467,8 +499,55 @@ async def _fetch_thread_context(
     reference: Any,
 ) -> str:
     """Fetch Discord thread context for a reply message."""
-    context, _ = await _fetch_reply_context(channel, reference)
+    context, _, _ = await _fetch_reply_context(channel, reference)
     return context
+
+
+async def _thread_notice_has_excluded_source(
+    message: Any,
+    excluded_users: set[str],
+    referenced_message: Any | None,
+    client: Any,
+) -> bool:
+    reference = message.reference
+    if reference is None:
+        return False
+    try:
+        if _message_type(message) == _DISCORD_THREAD_CREATED_TYPE:
+            # For threads created from a message, Discord uses the source
+            # message ID as the new thread's ID. The notice points at the thread.
+            if (
+                reference.message_id is not None
+                or not reference.channel_id
+                or reference.channel_id == message.channel.id
+            ):
+                return False
+            channel = message.channel
+            source_channel_id = channel.id
+            source = await channel.fetch_message(reference.channel_id)
+        else:
+            # The starter notice lives inside the thread and points at the
+            # source message in the parent channel.
+            parent_id = getattr(message.channel, "parent_id", None)
+            if not parent_id or reference.channel_id != parent_id or reference.message_id != message.channel.id:
+                return False
+            # discord.py may attach the resolved source to the Thread object.
+            source_channel_id = parent_id
+            channel = getattr(message.channel, "parent", None)
+            if channel is None and client is not None:
+                channel = client.get_partial_messageable(parent_id)
+            source = (
+                referenced_message if referenced_message is not None else await _resolve_reference(channel, reference)
+            )
+
+        if _explicit_user_mentions(source).intersection(excluded_users):
+            return True
+        if _is_external_native_reply(source, excluded_users, source_channel_id):
+            original = await _resolve_reference(channel, source.reference)
+            return str(source.author.id) in _explicit_user_mentions(original)
+    except Exception:
+        logger.debug("Could not verify the Discord thread notice source", exc_info=True)
+    return False
 
 
 # ── Gateway Manager ──────────────────────────────────────────
@@ -572,6 +651,15 @@ class DiscordGatewayManager:
 
         self._started = True
         logger.info("Discord Gateway started")
+        excluded_users = getattr(discord_config, "suppress_channel_fallback_for", ())
+        if excluded_users:
+            logger.info(
+                "Discord channel fallback exclusions active for %d account(s), including linked thread notices",
+                len(excluded_users),
+            )
+        reply_fallback_animas = getattr(discord_config, "require_own_message_for_reply_fallback", ())
+        if reply_fallback_animas:
+            logger.info("Discord reply fallback restrictions active for %d Anima(s)", len(reply_fallback_animas))
 
     async def _run_client(self, client: Any, token: str) -> None:
         """Run client.start in a way that doesn't block the event loop."""
@@ -807,9 +895,7 @@ class DiscordGatewayManager:
         _cache_user_name(str(message.author.id), author_display)
 
         # Build user name cache from mentions
-        mention_cache: dict[str, str] = {}
         for user in message.mentions:
-            mention_cache[str(user.id)] = user.display_name or user.name
             _cache_user_name(str(user.id), user.display_name or user.name)
 
         # Clean content
@@ -831,9 +917,10 @@ class DiscordGatewayManager:
         thread_ctx = ""
         reference_id: str | None = None
         reference_anima = ""
+        referenced_message = None
         if message.reference and message.reference.message_id:
             reference_id = str(message.reference.message_id)
-            thread_ctx, reference_author = await _fetch_reply_context(
+            thread_ctx, reference_author, referenced_message = await _fetch_reply_context(
                 message.channel,
                 message.reference,
             )
@@ -846,7 +933,7 @@ class DiscordGatewayManager:
         except Exception:
             logger.debug("Failed to load config for Discord routing", exc_info=True)
             return
-        suppress_implicit_routing = (not is_dm) and _is_broadcast_only_channel(
+        broadcast_only = (not is_dm) and _is_broadcast_only_channel(
             routing_channel_id,
             ch_name,
             discord_cfg,
@@ -872,17 +959,53 @@ class DiscordGatewayManager:
                 )
                 return
 
+        explicit_mentions: set[str] = set()
+        external_targets: set[str] = set()
+        suppress_channel_fallback = False
+        message_type = _message_type(message)
+        excluded_users = set() if is_dm else set(getattr(discord_cfg, "suppress_channel_fallback_for", ()))
+        restricted_reply_animas = (
+            set(getattr(discord_cfg, "require_own_message_for_reply_fallback", ()))
+            if not is_dm and message_type == _DISCORD_REPLY_TYPE
+            else set()
+        )
+        if excluded_users or restricted_reply_animas:
+            explicit_mentions = _explicit_user_mentions(message)
+        gateway_addressed = str(self._bot_user_id) in explicit_mentions
+        if excluded_users:
+            external_targets = explicit_mentions.intersection(excluded_users)
+            suppress_channel_fallback = bool(external_targets)
+            if referenced_message is not None and _is_external_native_reply(
+                message, excluded_users, message.channel.id
+            ):
+                suppress_channel_fallback |= str(message.author.id) in _explicit_user_mentions(referenced_message)
+            if not suppress_channel_fallback and message_type in (
+                _DISCORD_THREAD_CREATED_TYPE,
+                _DISCORD_THREAD_STARTER_TYPE,
+            ):
+                suppress_channel_fallback = await _thread_notice_has_excluded_source(
+                    message, excluded_users, referenced_message, self._client
+                )
+        suppress_implicit_routing = broadcast_only or suppress_channel_fallback
+
         # Determine target Anima(s). A single message can name multiple
         # Animas (e.g. "sora mira に..."); deliver to each in turn.
         target_animas: list[str] = []
         routed_as_lead = False
+        webhook_manager = None
+        unverified_reply_target = False
+        native_reply_in_channel = getattr(message.reference, "channel_id", None) == message.channel.id
 
         # 1. Thread reply mapping — route replies to the Anima that sent the parent
         if reference_id:
             try:
                 from core.messaging.discord_webhooks import get_webhook_manager
 
-                thread_anima = get_webhook_manager().lookup_thread_anima(reference_id)
+                webhook_manager = get_webhook_manager()
+                thread_anima = webhook_manager.lookup_thread_anima(reference_id)
+                if thread_anima in restricted_reply_animas and not native_reply_in_channel:
+                    unverified_reply_target = True
+                    thread_anima = None
                 if thread_anima:
                     target_animas = [thread_anima]
             except Exception:
@@ -893,7 +1016,16 @@ class DiscordGatewayManager:
         # necessarily in this process's live cache, so use the referenced
         # Anima webhook author as a safe routing fallback.
         if not target_animas and reference_anima:
-            target_animas = [reference_anima]
+            if reference_anima not in restricted_reply_animas or (
+                native_reply_in_channel
+                and webhook_manager is not None
+                and await asyncio.to_thread(
+                    webhook_manager.is_managed_webhook, routing_channel_id, str(referenced_message.webhook_id)
+                )
+            ):
+                target_animas = [reference_anima]
+            else:
+                unverified_reply_target = True
 
         # 2. DM single-member precedence — a DM channel bound to exactly one
         # Anima is always for that Anima, regardless of text. Anima aliases
@@ -905,8 +1037,32 @@ class DiscordGatewayManager:
                 target_animas = [members[0]]
 
         # 3. Collect every Anima named in the text (preserves order, dedup).
+        target_text = cleaned_text
+        if external_targets:
+            # Keep the full display text for board and inbox content.
+            target_text = clean_discord_markup(
+                message.content or "",
+                cache={uid: name for uid, name in name_snapshot.items() if uid not in external_targets},
+            )
+        named_animas = self._detect_all_target_animas(target_text)
         if not target_animas:
-            target_animas = self._detect_all_target_animas(cleaned_text)
+            target_animas = named_animas
+
+        if (
+            (suppress_channel_fallback or unverified_reply_target)
+            and not broadcast_only
+            and not target_animas
+            and gateway_addressed
+            and discord_cfg.default_anima
+        ):
+            target_animas = [discord_cfg.default_anima]
+
+        # A confirmed reply route and an explicit address keep existing
+        # precedence. The restriction only removes automatic recipients.
+        blocked_reply_animas = restricted_reply_animas.difference(target_animas)
+        if gateway_addressed:
+            blocked_reply_animas.discard(discord_cfg.default_anima)
+        suppress_implicit_routing |= unverified_reply_target
 
         # 4. Explicit channel lead.  ``anima_mapping`` is the stable routing
         # contract for department channels; member ordering is only an ACL and
@@ -939,11 +1095,18 @@ class DiscordGatewayManager:
                 ):
                     target_animas = [discord_cfg.default_anima]
                     routed_as_lead = True
-        elif not target_animas and suppress_implicit_routing:
+        elif not target_animas and suppress_channel_fallback:
+            logger.info("Discord routing: suppressed channel fallback (message_id=%s)", msg_id)
+        elif not target_animas and broadcast_only:
             logger.info(
                 "Discord routing: #%s is broadcast-only; suppressing implicit inbox delivery",
                 ch_name,
             )
+
+        if blocked_reply_animas:
+            if blocked_reply_animas.intersection(target_animas) or (unverified_reply_target and not target_animas):
+                logger.info("Discord routing: suppressed unaddressed Anima reply fallback (message_id=%s)", msg_id)
+            target_animas = [name for name in target_animas if name not in blocked_reply_animas]
 
         # Enforce channel membership per target
         if not is_dm:
@@ -990,12 +1153,21 @@ class DiscordGatewayManager:
         if parent_id is not None:
             debate = debate_threads.load_entry(channel_id)
             if debate is not None:
+                deliveries = debate_threads.plan_human_deliveries(debate, target_animas)
+                if blocked_reply_animas or suppress_channel_fallback:
+                    deliveries = [
+                        (name, required)
+                        for name, required in deliveries
+                        if name not in blocked_reply_animas and (required or not suppress_channel_fallback)
+                    ]
+                    if not deliveries:
+                        return
                 debate_threads.start_human_turn(channel_id)
                 debate_threads.append_to_record(debate, author_display, cleaned_text)
                 history = await debate_threads.recent_history(message.channel, before_id=message.id)
                 self._deliver_debate(
                     debate,
-                    debate_threads.plan_human_deliveries(debate, target_animas),
+                    deliveries,
                     author=author_display,
                     author_id=str(message.author.id),
                     text=cleaned_text,
@@ -1008,7 +1180,7 @@ class DiscordGatewayManager:
 
         # Deliver to each target's inbox
         if target_animas:
-            has_mention = bot_mentioned or bool(self._detect_all_target_animas(cleaned_text))
+            has_mention = bot_mentioned or bool(named_animas)
             annotation = _build_discord_annotation(
                 is_dm,
                 has_mention,

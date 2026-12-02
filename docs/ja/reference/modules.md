@@ -1,5 +1,5 @@
 <!-- 自動生成ファイル・編集禁止。再生成: uv run python scripts/gen_reference.py modules -->
-<!-- generator: gen_reference/1  kind: modules  source-sha256: d720f0158dc39930662ca85157a8d4a2fbfcb1fb2c1f7a3d9d259837239b445c -->
+<!-- generator: gen_reference/1  kind: modules  source-sha256: 4e72c749760fa08607fe212bdf4f6d9ba2a0ca7f33898e06c9cdda16011ac083 -->
 
 # モジュール一覧
 
@@ -229,7 +229,7 @@ Slack、Discord、Chatwork の共通送信クライアントとトークン解�
 | `core.config.opencode_go` | 79 | — |
 | `core.config.ops` | 203 | Application operations for reading and updating AnimaWorks configuration. |
 | `core.config.resolver` | 175 | Configuration resolution: status.json merge with anima_defaults. |
-| `core.config.schemas` | 1682 | Pydantic configuration schemas for AnimaWorks. |
+| `core.config.schemas` | 1688 | Pydantic configuration schemas for AnimaWorks. |
 | `core.config.vault` | 476 | Credential vault with PyNaCl SealedBox encryption. |
 | `core.config.vault_ops` | 615 | Core operator operations for the vault and its 1Password mapping. |
 | `core.config.vault_sources` | 219 | Mapping between vault keys and 1Password references. |
@@ -775,7 +775,7 @@ anima 間および外部とのメッセージ配送。
 | `core.messaging.board_fanout` | 237 | — |
 | `core.messaging.board_reads` | 306 | — |
 | `core.messaging.discord_origin_threads` | 105 | — |
-| `core.messaging.discord_webhooks` | 506 | — |
+| `core.messaging.discord_webhooks` | 520 | — |
 | `core.messaging.flows` | 676 | — |
 | `core.messaging.inbox_quiet_window` | 38 | — |
 | `core.messaging.meeting_room_store` | 130 | — |
@@ -1204,7 +1204,7 @@ LLM 利用量とコストの記録・集計。
 | `server.gateways` | 1 | Inbound chat/meeting gateways (Slack, Discord, Zoom, GitHub) run by the server. |
 | `server.gateways.discord_channel_sync` | 355 | — |
 | `server.gateways.discord_debate_threads` | 190 | Debate threads: Discord threads where several Animas discuss one record. |
-| `server.gateways.discord_gateway` | 1070 | — |
+| `server.gateways.discord_gateway` | 1242 | — |
 | `server.gateways.github_gateway` | 534 | — |
 | `server.gateways.slack_channel_sync` | 515 | — |
 | `server.gateways.slack_interactive` | 239 | — |

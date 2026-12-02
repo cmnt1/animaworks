@@ -588,6 +588,12 @@ class ExternalMessagingChannelConfig(BaseModel):
     guild_id: str = ""  # Discord guild snowflake ID (Discord only)
     channel_members: dict[str, list[str]] = {}  # channel_id → [anima_name, ...] (Discord only)
     system_agents: dict[str, SystemAgentConfig] = {}  # external_user_id -> SystemAgentConfig
+    # Discord user IDs whose explicit mentions and direct replies to those
+    # mentions bypass the default recipients in channels and threads.
+    suppress_channel_fallback_for: list[str] = []  # Discord only
+    # Discord Anima names that require a verified reply target or an explicit
+    # address to receive native replies through the guild Gateway.
+    require_own_message_for_reply_fallback: list[str] = []  # Discord only
     default_channel_company: str = ""  # company for auto-created boards (empty = no attribution)
 
     def resolve_anima(self, channel_id: str) -> str:

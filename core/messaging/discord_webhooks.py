@@ -322,6 +322,20 @@ class DiscordWebhookManager:
                 return None
             return entry["anima"]
 
+    def is_managed_webhook(self, channel_id: str, webhook_id: str) -> bool:
+        """Check the identity of the existing channel webhook without provisioning one."""
+        with self._lock:
+            cached = self._webhooks.get(channel_id)
+        if isinstance(cached, dict) and cached.get("id") == webhook_id:
+            return True
+        # Another Anima process may have provisioned it after this manager
+        # loaded its cache.
+        try:
+            data = json.loads(self._webhooks_path().read_text(encoding="utf-8"))
+            return data.get(channel_id, {}).get("id") == webhook_id
+        except (OSError, ValueError, AttributeError):
+            return False
+
     # ── Persistence ──────────────────────────────────────────
 
     def _lookup_recent_confirmed_outbound(
