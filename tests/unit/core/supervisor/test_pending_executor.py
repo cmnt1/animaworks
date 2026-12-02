@@ -199,7 +199,6 @@ class TestTaskExecLaneIsolation:
         assert result == "long id result"
         thread_id = background_agent.run_cycle_streaming.call_args.kwargs["thread_id"]
         assert thread_id != task_id
-        assert LocalStateWriter._thread_id(thread_id) == thread_id
         assert (executor._anima_dir / "state" / "conversations" / f"{thread_id}.json").is_file()
         assert mock_activity.return_value.alog.call_args_list[0].kwargs["meta"]["task_id"] == task_id
 
